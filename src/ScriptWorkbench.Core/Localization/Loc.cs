@@ -4,20 +4,20 @@ using System.Text.Json;
 namespace ScriptWorkbench.Core.Localization;
 
 /// <summary>
-/// Übersetzungen der Oberfläche. Schlüssel ist der deutsche Text (eingebaute Sprache);
-/// fehlt eine Übersetzung, bleibt der deutsche Text stehen.
-/// Sprachdateien: &lt;Code&gt;.json im Ordner „Languages“ neben dem Programm oder in %APPDATA%\ScriptWorkbench\Languages,
-/// Inhalt { "_name": "English", "Deutscher Text": "Übersetzung", … }.
+/// UI translations. The key is the English text (the built-in language);
+/// if a translation is missing, the English text is shown.
+/// Language files: &lt;code&gt;.json in the "Languages" folder next to the program or in %APPDATA%\ScriptWorkbench\Languages,
+/// content { "_name": "Deutsch", "English text": "Translation", … }.
 /// </summary>
 public static class Loc
 {
-    public const string BuiltIn = "de";
+    public const string BuiltIn = "en";
     private static Dictionary<string, string> _map = new();
     private static Dictionary<string, string> _mapPlain = new();
     private static HashSet<string> _values = new();
 
     public static string Current { get; private set; } = BuiltIn;
-    /// <summary>Texte, für die in der aktuellen Sprache keine Übersetzung gefunden wurde (für den Selbsttest).</summary>
+    /// <summary>Texts for which no translation was found in the current language (for the self-test).</summary>
     public static readonly HashSet<string> Missing = new();
     public static event Action? Changed;
 
@@ -27,10 +27,10 @@ public static class Loc
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptWorkbench", "Languages"),
     ];
 
-    /// <summary>Verfügbare Sprachen: Code und Anzeigename.</summary>
+    /// <summary>Available languages: code and display name.</summary>
     public static List<(string Code, string Name)> Available()
     {
-        var list = new List<(string, string)> { (BuiltIn, "Deutsch") };
+        var list = new List<(string, string)> { (BuiltIn, "English") };
         foreach (var dir in Folders.Where(Directory.Exists))
             foreach (var f in Directory.GetFiles(dir, "*.json"))
             {
@@ -43,13 +43,13 @@ public static class Loc
         return list;
     }
 
-    /// <summary>Sprache aus den Einstellungen; leer = Systemsprache (Deutsch, sonst Englisch, falls vorhanden).</summary>
+    /// <summary>Language from the settings; empty = system language if a file exists for it, otherwise English.</summary>
     public static string Resolve(string? setting)
     {
         if (!string.IsNullOrWhiteSpace(setting)) return setting;
         var sys = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         return Available().Any(a => a.Code.Equals(sys, StringComparison.OrdinalIgnoreCase)) ? sys
-            : Available().Any(a => a.Code == "en") ? "en" : BuiltIn;
+            : BuiltIn;
     }
 
     public static void Set(string code, bool notify = true)
@@ -57,7 +57,7 @@ public static class Loc
         var map = new Dictionary<string, string>();
         if (!code.Equals(BuiltIn, StringComparison.OrdinalIgnoreCase))
         {
-            // Programmordner zuerst, Benutzerordner ergänzt/überschreibt
+            // Program folder first, user folder adds/overrides
             foreach (var dir in Folders)
             {
                 var f = Path.Combine(dir, code + ".json");
@@ -77,24 +77,24 @@ public static class Loc
     private static Dictionary<string, string> Read(string file) =>
         JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file), new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) ?? new();
 
-    /// <summary>Übersetzt einen deutschen Text (mit oder ohne Zugriffstaste „_“).</summary>
-    public static string L(string german)
+    /// <summary>Translates an English text (with or without the access key "_").</summary>
+    public static string L(string text)
     {
-        if (_map.Count == 0 || string.IsNullOrEmpty(german)) return german;
-        if (_map.TryGetValue(german, out var t)) return t;
-        if (_mapPlain.TryGetValue(german.Replace("_", ""), out t)) return t;
-        // Auslassungspunkte und Doppelpunkt am Ende getrennt nachschlagen
+        if (_map.Count == 0 || string.IsNullOrEmpty(text)) return text;
+        if (_map.TryGetValue(text, out var t)) return t;
+        if (_mapPlain.TryGetValue(text.Replace("_", ""), out t)) return t;
+        // Look up trailing ellipsis and colon separately
         foreach (var suffix in new[] { " …", "…", ":" })
-            if (german.EndsWith(suffix) && german.Length > suffix.Length && _mapPlain.TryGetValue(german[..^suffix.Length].Replace("_", ""), out t))
+            if (text.EndsWith(suffix) && text.Length > suffix.Length && _mapPlain.TryGetValue(text[..^suffix.Length].Replace("_", ""), out t))
                 return t + suffix;
-        if (!_values.Contains(german) && System.Text.RegularExpressions.Regex.IsMatch(german, "[a-zäöüß]{3}")) lock (Missing) Missing.Add(german);
-        return german;
+        if (!_values.Contains(text) && System.Text.RegularExpressions.Regex.IsMatch(text, "[a-zäöüß]{3}")) lock (Missing) Missing.Add(text);
+        return text;
     }
 
-    /// <summary>Übersetzt eine Vorlage mit Platzhaltern {0}, {1} … und setzt die Werte ein.</summary>
-    public static string LF(string germanFormat, params object?[] args)
+    /// <summary>Translates a template with placeholders {0}, {1} … and inserts the values.</summary>
+    public static string LF(string format, params object?[] args)
     {
-        try { return string.Format(L(germanFormat), args); }
-        catch (FormatException) { return string.Format(germanFormat, args); }
+        try { return string.Format(L(format), args); }
+        catch (FormatException) { return string.Format(format, args); }
     }
 }

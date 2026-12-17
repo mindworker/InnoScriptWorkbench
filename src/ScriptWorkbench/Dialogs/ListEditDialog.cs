@@ -31,7 +31,7 @@ public sealed class ListEditDialog : FormDialog
         _grid.Columns.Add(new DataGridTextColumn { Header = headerA, Binding = new Binding(nameof(PairRow.A)) { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, Width = 180 });
         _grid.Columns.Add(new DataGridTextColumn { Header = headerB, Binding = new Binding(nameof(PairRow.B)) { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         AddFull(_grid);
-        AddButtonLeft(L("Hinzufügen"), () =>
+        AddButtonLeft(L("Add"), () =>
         {
             var r = new PairRow();
             if (browseB != null && browseB("") is { } b) { r.B = b; r.A = Path.GetFileNameWithoutExtension(b); }
@@ -41,7 +41,7 @@ public sealed class ListEditDialog : FormDialog
             _grid.CurrentCell = new DataGridCellInfo(r, _grid.Columns[0]);
             _grid.BeginEdit();
         });
-        AddButtonLeft(L("Entfernen"), () => { if (_grid.SelectedItem is PairRow r) _rows.Remove(r); });
+        AddButtonLeft(L("Remove"), () => { if (_grid.SelectedItem is PairRow r) _rows.Remove(r); });
         Validate = () =>
         {
             _grid.CommitEdit(DataGridEditingUnit.Row, true);

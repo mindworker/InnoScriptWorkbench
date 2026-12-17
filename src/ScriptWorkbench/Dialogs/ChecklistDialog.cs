@@ -32,9 +32,9 @@ public sealed class ChecklistDialog : FormDialog
             _list.Items.Add(cb);
         }
         AddFull(_list);
-        AddButtonLeft(L("Alle"), () => SetAll(true));
-        AddButtonLeft("Keine", () => SetAll(false));
-        Validate = () => _items.Count(i => i.IsChecked) < minChecked ? LF("Bitte mindestens {0} Eintrag auswählen.", minChecked) : null;
+        AddButtonLeft(L("All"), () => SetAll(true));
+        AddButtonLeft("None", () => SetAll(false));
+        Validate = () => _items.Count(i => i.IsChecked) < minChecked ? LF("Please select at least {0} entry.", minChecked) : null;
     }
 
     private void SetAll(bool v)

@@ -56,19 +56,19 @@ public static class Ui
 
     public static string? PickFile(string filter = "Alle Dateien (*.*)|*.*", string? initialDir = null, string? title = null)
     {
-        var d = new OpenFileDialog { Filter = filter, Title = L(title ?? "Datei auswählen") };
+        var d = new OpenFileDialog { Filter = filter, Title = L(title ?? "Select File") };
         if (initialDir != null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
         return d.ShowDialog(Owner) == true ? d.FileName : null;
     }
 
     public static string[] PickFiles(string filter = "Alle Dateien (*.*)|*.*", string? initialDir = null)
     {
-        var d = new OpenFileDialog { Filter = filter, Multiselect = true, Title = L("Dateien auswählen") };
+        var d = new OpenFileDialog { Filter = filter, Multiselect = true, Title = L("Select Files") };
         if (initialDir != null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
         return d.ShowDialog(Owner) == true ? d.FileNames : [];
     }
 
-    public static string? PickFolder(string? initialDir = null, string title = "Ordner auswählen")
+    public static string? PickFolder(string? initialDir = null, string title = "Select Folder")
     {
         var d = new OpenFolderDialog { Title = L(title) };
         if (initialDir != null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
@@ -77,7 +77,7 @@ public static class Ui
 
     public static string? PickSaveFile(string filter, string? fileName = null, string? initialDir = null, string ext = ".iss")
     {
-        var d = new SaveFileDialog { Filter = filter, FileName = fileName ?? "", DefaultExt = ext, AddExtension = true, Title = L("Speichern unter") };
+        var d = new SaveFileDialog { Filter = filter, FileName = fileName ?? "", DefaultExt = ext, AddExtension = true, Title = L("Save As") };
         if (initialDir != null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
         return d.ShowDialog(Owner) == true ? d.FileName : null;
     }
@@ -102,6 +102,6 @@ public static class Ui
     public static void OpenUrl(string url)
     {
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (Exception ex) { Error(L("Konnte nicht geöffnet werden: ") + ex.Message); }
+        catch (Exception ex) { Error(L("Could not be opened: ") + ex.Message); }
     }
 }

@@ -92,14 +92,14 @@ internal static class SelfTest
 
         Check("Neues Projekt", () => new NewProjectDialog());
         Check("Assistent", () => new WizardWindow(null));
-        Check("Über", () => new AboutWindow());
-        Check("Programmhilfe", () => new ProgramHelpWindow([]));
+        Check("About", () => new AboutWindow());
+        Check("Program Help", () => new ProgramHelpWindow([]));
         Check("Liste bearbeiten", () => new ListEditDialog("T", "D", "A", "B", [("a", "b")], null));
 
         var main = new MainWindow();
         Check("Optionen (alle Seiten)", () =>
         {
-            foreach (var page in new[] { "Allgemein", "Anzeige", "Editor", "Schriften & Farben", "Inno-Styler", "Pascal-Styler", "Tastenkürzel", "Compiler", "Code-Signing", "Dateizuordnung" })
+            foreach (var page in new[] { "General", "Display", "Editor", "Fonts & Colors", "Inno Styler", "Pascal Styler", "Keyboard shortcuts", "Compiler", "Code Signing", "File Association" })
             {
                 var w = new OptionsWindow(main, page);
                 w.ShowPageForTest(page);

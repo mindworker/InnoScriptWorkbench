@@ -32,7 +32,7 @@ public static class HelpService
         var inst = AppState.Installation;
         if (inst == null || !File.Exists(inst.HelpFile))
         {
-            Ui.Warn(L("Die Hilfe von Inno Setup wurde nicht gefunden. Bitte das Inno-Setup-Verzeichnis in den Optionen angeben."));
+            Ui.Warn(L("The Inno Setup help was not found. Please specify the Inno Setup directory in the options."));
             return;
         }
         var arg = string.IsNullOrEmpty(topic) ? inst.HelpFile : $"{inst.HelpFile}::/{topic}";

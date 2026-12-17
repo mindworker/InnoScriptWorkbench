@@ -25,7 +25,7 @@ public sealed class OptionsWindow : Window
         _main = main;
         _s = AppSettings.Import(AppState.Settings.Export());
         Ui.ApplyDialogStyle(this);
-        Title = L("Optionen");
+        Title = L("Options");
         Width = 820; Height = 600; MinWidth = 700; MinHeight = 480;
         ResizeMode = ResizeMode.CanResizeWithGrip;
 
@@ -40,16 +40,16 @@ public sealed class OptionsWindow : Window
             p.Children.Add(b);
             return b;
         }
-        B(left, L("Zurücksetzen"), () =>
+        B(left, L("Reset"), () =>
         {
-            if (!Ui.Ask(L("Alle Einstellungen auf die Vorgaben zurücksetzen? Zuletzt geöffnete Dateien und Sign-Tools bleiben erhalten."))) return;
+            if (!Ui.Ask(L("Reset all settings to their defaults? Recently opened files and sign tools are kept."))) return;
             var keep = _s; _s = new AppSettings { RecentFiles = keep.RecentFiles, SignTools = keep.SignTools, CompilerDirectory = keep.CompilerDirectory };
             ShowPage(CurrentPage);
         });
         B(left, "Importieren …", () =>
         {
             var p = Ui.PickFile("Einstellungen (*.json)|*.json"); if (p == null) return;
-            try { _s = AppSettings.Import(File.ReadAllText(p)); ShowPage(CurrentPage); } catch (Exception ex) { Ui.Error(L("Import fehlgeschlagen: ") + ex.Message); }
+            try { _s = AppSettings.Import(File.ReadAllText(p)); ShowPage(CurrentPage); } catch (Exception ex) { Ui.Error(L("Import failed: ") + ex.Message); }
         });
         B(left, "Exportieren …", () =>
         {
@@ -58,7 +58,7 @@ public sealed class OptionsWindow : Window
         });
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         B(right, "OK", Accept, def: true);
-        B(right, L("Abbrechen"), () => DialogResult = false, cancel: true);
+        B(right, L("Cancel"), () => DialogResult = false, cancel: true);
         DockPanel.SetDock(right, Dock.Right);
         bd.Children.Add(right); bd.Children.Add(left);
         bar.Child = bd;
@@ -75,21 +75,21 @@ public sealed class OptionsWindow : Window
         root.Children.Add(new ScrollViewer { Content = _page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         Content = root;
 
-        AddPage("Allgemein", GeneralPage);
-        AddPage("Anzeige", DisplayPage);
+        AddPage("General", GeneralPage);
+        AddPage("Display", DisplayPage);
         var editor = AddPage("Editor", EditorPage);
-        AddPage("Schriften & Farben", FontsPage, editor);
-        AddPage("Inno-Styler", () => StylerPage(true), editor);
-        AddPage("Pascal-Styler", () => StylerPage(false), editor);
-        AddPage("Tastenkürzel", ShortcutsPage);
+        AddPage("Fonts & Colors", FontsPage, editor);
+        AddPage("Inno Styler", () => StylerPage(true), editor);
+        AddPage("Pascal Styler", () => StylerPage(false), editor);
+        AddPage("Keyboard shortcuts", ShortcutsPage);
         AddPage("Compiler", CompilerPage);
-        AddPage("Code-Signing", SigningPage);
-        AddPage("Dateizuordnung", AssociationPage);
+        AddPage("Code Signing", SigningPage);
+        AddPage("File Association", AssociationPage);
         _tree.SelectedItemChanged += (_, e) => { if (e.NewValue is TreeViewItem { Tag: string k }) ShowPage(k); };
-        Loaded += (_, _) => Select(startPage ?? "Allgemein");
+        Loaded += (_, _) => Select(startPage ?? "General");
     }
 
-    private string CurrentPage = "Allgemein";
+    private string CurrentPage = "General";
 
     private TreeViewItem AddPage(string title, Func<FrameworkElement> build, TreeViewItem? parent = null)
     {
@@ -178,84 +178,84 @@ public sealed class OptionsWindow : Window
 
     private FrameworkElement GeneralPage()
     {
-        var p = new Page("Allgemein", null);
-        p.Group(L("Sprache"));
-        var langs = Loc.Available().Select(a => (a.Code, a.Name)).Prepend(("", L("Systemsprache"))).ToArray();
-        p.Combo(L("Sprache der Oberfläche"), langs, _s.UiLanguage, v => _s.UiLanguage = v);
-        p.Group(L("Beim Start"));
-        p.Combo(L("Beim Start"), [(StartupAction.ShowNewProjectDialog, "Dialog „Neues Projekt“ zeigen"), (StartupAction.OpenLastScript, L("Zuletzt geöffnetes Skript öffnen")), (StartupAction.BlankScript, L("Leeres Skript"))],
+        var p = new Page("General", null);
+        p.Group(L("Language"));
+        var langs = Loc.Available().Select(a => (a.Code, a.Name)).Prepend(("", L("System language"))).ToArray();
+        p.Combo(L("User interface language"), langs, _s.UiLanguage, v => _s.UiLanguage = v);
+        p.Group(L("At startup"));
+        p.Combo(L("At startup"), [(StartupAction.ShowNewProjectDialog, "Show “New Project” dialog"), (StartupAction.OpenLastScript, L("Open last opened script")), (StartupAction.BlankScript, L("Empty script"))],
             _s.Startup, v => _s.Startup = v);
-        var views = new[] { ("Script", "Skript") }.Concat(SectionColumns.TreeOrder.Where(x => x != "Code").Select(x => (x, SectionColumns.Title(x)))).ToArray();
-        p.Combo(L("Ansicht nach dem Öffnen"), views, _s.StartupSection, v => _s.StartupSection = v);
-        p.Group(L("Schreibweise und Speichern"));
-        p.Combo(L("Schreibweise für Ja/Nein"), [(BoolStyle.YesNo, "yes / no"), (BoolStyle.TrueFalse, "true / false"), (BoolStyle.OneZero, "1 / 0")], _s.BoolStyle, v => _s.BoolStyle = v);
-        p.Combo(L("Kodierung neuer Skripte"), [(SaveEncoding.Auto, "Auto (ANSI, sonst UTF-8)"), (SaveEncoding.Utf8, "UTF-8")], _s.SaveEncoding, v => _s.SaveEncoding = v);
-        p.Check(L("Vollständigen Pfad in der Titelleiste anzeigen"), _s.FullPathInTitle, v => _s.FullPathInTitle = v);
-        p.Check(L("Vor dem Kompilieren automatisch speichern"), _s.AutoSaveBeforeCompile, v => _s.AutoSaveBeforeCompile = v);
-        p.Check(L("Beim Speichern eine Sicherung (.~iss) anlegen"), _s.BackupOnSave, v => _s.BackupOnSave = v);
-        p.Check(L("Rückgängig auch nach dem Speichern erlauben"), _s.UndoAfterSave, v => _s.UndoAfterSave = v);
-        p.Check(L("Pfade relativ zum Skript eintragen"), _s.UseRelativePaths, v => _s.UseRelativePaths = v);
-        p.Check(L("Vor dem Kompilieren die Syntaxprüfung ausführen"), _s.VerifyCompiledScript, v => _s.VerifyCompiledScript = v);
+        var views = new[] { ("Script", "Script") }.Concat(SectionColumns.TreeOrder.Where(x => x != "Code").Select(x => (x, SectionColumns.Title(x)))).ToArray();
+        p.Combo(L("View after opening"), views, _s.StartupSection, v => _s.StartupSection = v);
+        p.Group(L("Notation and saving"));
+        p.Combo(L("Notation for yes/no"), [(BoolStyle.YesNo, "yes / no"), (BoolStyle.TrueFalse, "true / false"), (BoolStyle.OneZero, "1 / 0")], _s.BoolStyle, v => _s.BoolStyle = v);
+        p.Combo(L("Encoding of new scripts"), [(SaveEncoding.Auto, "Auto (ANSI, otherwise UTF-8)"), (SaveEncoding.Utf8, "UTF-8")], _s.SaveEncoding, v => _s.SaveEncoding = v);
+        p.Check(L("Show full path in the title bar"), _s.FullPathInTitle, v => _s.FullPathInTitle = v);
+        p.Check(L("Save automatically before compiling"), _s.AutoSaveBeforeCompile, v => _s.AutoSaveBeforeCompile = v);
+        p.Check(L("Create a backup (.~iss) when saving"), _s.BackupOnSave, v => _s.BackupOnSave = v);
+        p.Check(L("Allow undo even after saving"), _s.UndoAfterSave, v => _s.UndoAfterSave = v);
+        p.Check(L("Enter paths relative to the script"), _s.UseRelativePaths, v => _s.UseRelativePaths = v);
+        p.Check(L("Run the syntax check before compiling"), _s.VerifyCompiledScript, v => _s.VerifyCompiledScript = v);
         p.Group(L("Debugger"));
-        p.Check(L("Bei Laufzeitfehlern anhalten und melden"), _s.PauseOnExceptions, v => _s.PauseOnExceptions = v);
-        p.Check(L("Setup beim Debuggen als Administrator starten"), _s.RunAsAdminWhenDebugging, v => _s.RunAsAdminWhenDebugging = v);
-        p.Group(L("Vorlagen"));
-        p.Add(new TextBlock { Text = L("Mehrere Ordner durch ; trennen. Die Skripte darin erscheinen im Dialog „Neues Projekt“."), Style = (Style)FindResource("PageHint") });
-        var tf = p.Text(L("Vorlagen-Ordner"), string.Join(";", _s.TemplateFolders), v => _s.TemplateFolders = v.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList());
+        p.Check(L("Pause and report on runtime errors"), _s.PauseOnExceptions, v => _s.PauseOnExceptions = v);
+        p.Check(L("Start Setup as administrator when debugging"), _s.RunAsAdminWhenDebugging, v => _s.RunAsAdminWhenDebugging = v);
+        p.Group(L("Templates"));
+        p.Add(new TextBlock { Text = L("Separate multiple folders with ;. The scripts in them appear in the “New Project” dialog."), Style = (Style)FindResource("PageHint") });
+        var tf = p.Text(L("Templates Folder"), string.Join(";", _s.TemplateFolders), v => _s.TemplateFolders = v.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList());
         return p.Root;
     }
 
     private FrameworkElement DisplayPage()
     {
-        var p = new Page("Anzeige", null);
+        var p = new Page("Display", null);
         p.Group(L("Tabs"));
-        p.Combo(L("Schließen-Knopf"), [(TabCloseMode.ActiveTab, "Nur am aktiven Tab"), (TabCloseMode.TabBar, L("Am Ende der Tab-Leiste")), (TabCloseMode.Both, "Beides")], _s.TabClose, v => _s.TabClose = v);
-        p.Check(L("Dateisymbole auf den Tabs"), _s.TabIcons, v => _s.TabIcons = v);
-        p.Group(L("Abschnittsansichten"));
-        p.Check(L("Gitternetzlinien anzeigen"), _s.GridLines, v => _s.GridLines = v);
-        p.Check(L("Kommentar- und ISPP-Zeilen als eigene Zeilen anzeigen"), _s.ShowCommentsInSections, v => _s.ShowCommentsInSections = v);
-        p.Group(L("Symbolleisten"));
-        p.Combo(L("Symbolgröße"), [(16, "16 Pixel"), (20, "20 Pixel"), (24, "24 Pixel")], _s.ToolbarIconSize, v => _s.ToolbarIconSize = v);
-        p.Combo(L("Beschriftung"), [("IconsOnly", "Nur Symbole"), ("IconsSelectiveText", L("Symbole, ausgewählte mit Text")), ("IconsText", L("Symbole mit Text")), ("TextOnly", "Nur Text")],
+        p.Combo(L("Close button"), [(TabCloseMode.ActiveTab, "Active tab only"), (TabCloseMode.TabBar, L("At the end of the tab bar")), (TabCloseMode.Both, "Both")], _s.TabClose, v => _s.TabClose = v);
+        p.Check(L("File icons on tabs"), _s.TabIcons, v => _s.TabIcons = v);
+        p.Group(L("Section views"));
+        p.Check(L("Show grid lines"), _s.GridLines, v => _s.GridLines = v);
+        p.Check(L("Show comment and ISPP lines as separate rows"), _s.ShowCommentsInSections, v => _s.ShowCommentsInSections = v);
+        p.Group(L("Toolbars"));
+        p.Combo(L("Icon size"), [(16, "16 Pixel"), (20, "20 Pixel"), (24, "24 Pixel")], _s.ToolbarIconSize, v => _s.ToolbarIconSize = v);
+        p.Combo(L("Label"), [("IconsOnly", "Icons only"), ("IconsSelectiveText", L("Icons, selected with text")), ("IconsText", L("Icons with text")), ("TextOnly", "Text only")],
             _s.ToolbarTextMode, v => _s.ToolbarTextMode = v);
-        p.Check(L("Symbolleisten fixieren"), _s.LockToolbars, v => _s.LockToolbars = v);
-        p.Check(L("Statusleiste anzeigen"), _s.ShowEditorStatus, v => _s.ShowEditorStatus = v);
+        p.Check(L("Lock toolbars"), _s.LockToolbars, v => _s.LockToolbars = v);
+        p.Check(L("Show status bar"), _s.ShowEditorStatus, v => _s.ShowEditorStatus = v);
         return p.Root;
     }
 
     private FrameworkElement EditorPage()
     {
         var p = new Page("Editor", null);
-        p.Group(L("Eingabe"));
-        p.Int(L("Tab-Breite"), _s.TabWidth, v => _s.TabWidth = v, 1, 16);
-        p.Check(L("Tabs in Leerzeichen umwandeln"), _s.TabsToSpaces, v => _s.TabsToSpaces = v);
-        p.Check(L("Automatisch einrücken"), _s.AutoIndent, v => _s.AutoIndent = v);
-        p.Check(L("Cursor hinter dem Zeilenende erlauben"), _s.CursorBeyondEol, v => _s.CursorBeyondEol = v);
-        p.Check(L("Vervollständigung automatisch öffnen (sonst Strg+Leertaste)"), _s.AutoComplete, v => _s.AutoComplete = v);
-        p.Group(L("Darstellung"));
-        p.Check(L("Syntax hervorheben"), _s.SyntaxHighlighting, v => _s.SyntaxHighlighting = v);
-        p.Check(L("Syntaxfehler unterstreichen"), _s.UnderlineErrors, v => _s.UnderlineErrors = v);
-        p.Check(L("Zeilennummern"), _s.ShowLineNumbers, v => _s.ShowLineNumbers = v);
-        p.Check(L("Aktive Zeile hervorheben"), _s.HighlightCurrentLine, v => _s.HighlightCurrentLine = v);
-        p.Check(L("Zeilen umbrechen"), _s.WordWrap, v => _s.WordWrap = v);
-        p.Check(L("Rechten Rand anzeigen"), _s.ShowRightMargin, v => _s.ShowRightMargin = v);
-        p.Int(L("Rechter Rand bei Spalte"), _s.RightMargin, v => _s.RightMargin = v, 20, 400);
+        p.Group(L("Input"));
+        p.Int(L("Tab width"), _s.TabWidth, v => _s.TabWidth = v, 1, 16);
+        p.Check(L("Convert tabs to spaces"), _s.TabsToSpaces, v => _s.TabsToSpaces = v);
+        p.Check(L("Auto indent"), _s.AutoIndent, v => _s.AutoIndent = v);
+        p.Check(L("Allow cursor beyond end of line"), _s.CursorBeyondEol, v => _s.CursorBeyondEol = v);
+        p.Check(L("Open completion automatically (otherwise Ctrl+Space)"), _s.AutoComplete, v => _s.AutoComplete = v);
+        p.Group(L("Presentation"));
+        p.Check(L("Highlight syntax"), _s.SyntaxHighlighting, v => _s.SyntaxHighlighting = v);
+        p.Check(L("Underline syntax errors"), _s.UnderlineErrors, v => _s.UnderlineErrors = v);
+        p.Check(L("Line numbers"), _s.ShowLineNumbers, v => _s.ShowLineNumbers = v);
+        p.Check(L("Highlight current line"), _s.HighlightCurrentLine, v => _s.HighlightCurrentLine = v);
+        p.Check(L("Wrap lines"), _s.WordWrap, v => _s.WordWrap = v);
+        p.Check(L("Show right margin"), _s.ShowRightMargin, v => _s.ShowRightMargin = v);
+        p.Int(L("Right margin at column"), _s.RightMargin, v => _s.RightMargin = v, 20, 400);
         return p.Root;
     }
 
     private FrameworkElement FontsPage()
     {
-        var p = new Page("Schriften & Farben", null);
+        var p = new Page("Fonts & Colors", null);
         var fonts = Fonts.SystemFontFamilies.Select(f => f.Source).OrderBy(f => f).ToList();
         var fc = new ComboBox { ItemsSource = fonts, Text = _s.FontFamily, IsEditable = true };
         fc.LostFocus += (_, _) => _s.FontFamily = fc.Text;
         fc.SelectionChanged += (_, _) => { if (fc.SelectedItem is string s) { _s.FontFamily = s; } };
         p.Field("Schrift", fc);
-        p.Int(L("Größe"), (int)_s.FontSize, v => _s.FontSize = v, 6, 40);
-        p.Group(L("Farben (als #RRGGBB)"));
+        p.Int(L("Size"), (int)_s.FontSize, v => _s.FontSize = v, 6, 40);
+        p.Group(L("Colors (as #RRGGBB)"));
         ColorField(p, "Hintergrund", _s.EditorBackground, v => _s.EditorBackground = v);
         ColorField(p, "Text", _s.EditorForeground, v => _s.EditorForeground = v);
-        ColorField(p, L("Aktive Zeile"), _s.CurrentLineColor, v => _s.CurrentLineColor = v);
+        ColorField(p, L("Current Line"), _s.CurrentLineColor, v => _s.CurrentLineColor = v);
         ColorField(p, "Cursor", _s.CaretColor, v => _s.CaretColor = v);
         return p.Root;
     }
@@ -274,15 +274,15 @@ public sealed class OptionsWindow : Window
 
     private static readonly Dictionary<string, string> StyleNames = new()
     {
-        ["Default"] = "Standardtext", ["Section"] = "Abschnitt", ["Directive"] = "Direktive", ["Parameter"] = "Parametername", ["String"] = "Zeichenkette",
-        ["Constant"] = "Konstante", ["Flag"] = "Flag", ["Comment"] = "Kommentar", ["Preprocessor"] = "ISPP", ["Number"] = "Zahl", ["Error"] = "Fehler",
-        ["Keyword"] = "Schlüsselwort", ["Symbol"] = "Symbol",
+        ["Default"] = "Default text", ["Section"] = "Section", ["Directive"] = "Directive", ["Parameter"] = "Parameter name", ["String"] = "String",
+        ["Constant"] = "Constant", ["Flag"] = "Flag", ["Comment"] = "Comment", ["Preprocessor"] = "ISPP", ["Number"] = "Number", ["Error"] = "Error",
+        ["Keyword"] = "Keyword", ["Symbol"] = "Symbol",
     };
 
     private FrameworkElement StylerPage(bool inno)
     {
         var dict = inno ? _s.InnoStyles : _s.PascalStyles;
-        var p = new Page(inno ? "Inno-Styler" : "Pascal-Styler", inno ? "Farben für die Inno-Abschnitte des Skripts." : "Farben für den [Code]-Abschnitt.");
+        var p = new Page(inno ? "Inno Styler" : "Pascal Styler", inno ? "Colors for the Inno sections of the script." : "Colors for the [Code] section.");
         var list = new ListBox { Height = 180, Width = 220, HorizontalAlignment = HorizontalAlignment.Left, BorderBrush = (Brush)FindResource("LineBrush") };
         foreach (var k in dict.Keys) list.Items.Add(new ListBoxItem { Content = L(StyleNames.GetValueOrDefault(k, k)), Tag = k });
         var editPanel = new StackPanel { Margin = new Thickness(16, 0, 0, 0) };
@@ -305,8 +305,8 @@ public sealed class OptionsWindow : Window
             var bg = new TextBox { Text = st.Background ?? "", Width = 90 };
             fg.TextChanged += (_, _) => { st.Foreground = fg.Text; TryPreview(); };
             bg.TextChanged += (_, _) => { st.Background = bg.Text.Trim().Length == 0 ? null : bg.Text; TryPreview(); };
-            editPanel.Children.Add(new TextBlock { Text = L("Vordergrund (#RRGGBB)") }); editPanel.Children.Add(fg);
-            editPanel.Children.Add(new TextBlock { Text = L("Hintergrund (leer = keiner)"), Margin = new Thickness(0, 8, 0, 0) }); editPanel.Children.Add(bg);
+            editPanel.Children.Add(new TextBlock { Text = L("Foreground (#RRGGBB)") }); editPanel.Children.Add(fg);
+            editPanel.Children.Add(new TextBlock { Text = L("Background (empty = none)"), Margin = new Thickness(0, 8, 0, 0) }); editPanel.Children.Add(bg);
             foreach (var (t, get, set) in new (string, Func<bool>, Action<bool>)[]
                      { ("Fett", () => st.Bold, v => st.Bold = v), ("Kursiv", () => st.Italic, v => st.Italic = v), ("Unterstrichen", () => st.Underline, v => st.Underline = v) })
             {
@@ -322,7 +322,7 @@ public sealed class OptionsWindow : Window
 
     private FrameworkElement ShortcutsPage()
     {
-        var p = new Page("Tastenkürzel", "Kürzel im Format Ctrl+Shift+F9, F5 oder Alt+X. Ein leeres Feld entfernt das Kürzel.");
+        var p = new Page("Keyboard shortcuts", "Shortcut in the format Ctrl+Shift+F9, F5 or Alt+X. An empty field removes the shortcut.");
         var grid = new DataGrid { Height = 380, IsReadOnly = false, HeadersVisibility = DataGridHeadersVisibility.Column, CanUserAddRows = false };
         var paths = new Dictionary<string, string>();
         void Walk(ItemsControl parent, string path)
@@ -337,12 +337,12 @@ public sealed class OptionsWindow : Window
         Walk(_main.MainMenu, "");
         var rows = _main.AllCommands.Select(c => new ShortcutRow
         {
-            Id = c.Id, Text = c.PlainText.TrimEnd(' ', '.', '…'), Menu = paths.GetValueOrDefault(c.Id, "Symbolleiste"), Gesture = _s.Shortcuts.TryGetValue(c.Id, out var g) ? g : c.DefaultGesture ?? "",
+            Id = c.Id, Text = c.PlainText.TrimEnd(' ', '.', '…'), Menu = paths.GetValueOrDefault(c.Id, "Toolbar"), Gesture = _s.Shortcuts.TryGetValue(c.Id, out var g) ? g : c.DefaultGesture ?? "",
         }).OrderBy(r => r.Menu).ThenBy(r => r.Text).ToList();
         grid.ItemsSource = rows;
-        grid.Columns.Add(new DataGridTextColumn { Header = L("Menü"), Binding = new System.Windows.Data.Binding(nameof(ShortcutRow.Menu)), IsReadOnly = true, Width = 170 });
-        grid.Columns.Add(new DataGridTextColumn { Header = L("Befehl"), Binding = new System.Windows.Data.Binding(nameof(ShortcutRow.Text)), IsReadOnly = true, Width = 230 });
-        grid.Columns.Add(new DataGridTextColumn { Header = L("Kürzel"), Binding = new System.Windows.Data.Binding(nameof(ShortcutRow.Gesture)), Width = 150 });
+        grid.Columns.Add(new DataGridTextColumn { Header = L("Menu"), Binding = new System.Windows.Data.Binding(nameof(ShortcutRow.Menu)), IsReadOnly = true, Width = 170 });
+        grid.Columns.Add(new DataGridTextColumn { Header = L("Command"), Binding = new System.Windows.Data.Binding(nameof(ShortcutRow.Text)), IsReadOnly = true, Width = 230 });
+        grid.Columns.Add(new DataGridTextColumn { Header = L("Shortcut"), Binding = new System.Windows.Data.Binding(nameof(ShortcutRow.Gesture)), Width = 150 });
         grid.CellEditEnding += (_, _) => Dispatcher.BeginInvoke(() =>
         {
             foreach (var r in rows)
@@ -365,14 +365,14 @@ public sealed class OptionsWindow : Window
 
     private FrameworkElement CompilerPage()
     {
-        var p = new Page("Compiler", "Inno Setup 7 wird automatisch gefunden. Ein anderes Verzeichnis lässt sich hier festlegen.");
+        var p = new Page("Compiler", "Inno Setup 7 is found automatically. A different directory can be set here.");
         var info = new TextBlock { Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
         var tb = new TextBox { Text = _s.CompilerDirectory ?? AppState.Installation?.Directory ?? "" };
         void Check()
         {
             var inst = InnoSetupInstallation.FromDirectory(tb.Text.Trim());
-            info.Text = inst == null ? L("In diesem Verzeichnis wurde keine ISCC.exe gefunden.") :
-                LF("Gefunden: Inno Setup {0}", inst.Version) + (inst.MajorVersion >= 7 ? "" : L(" – der Debugger benötigt Inno Setup 7 (64-Bit-Compiler-DLL)."));
+            info.Text = inst == null ? L("No ISCC.exe was found in this directory.") :
+                LF("Found: Inno Setup {0}", inst.Version) + (inst.MajorVersion >= 7 ? "" : L(" – the debugger requires Inno Setup 7 (64-bit compiler DLL)."));
             info.Foreground = inst == null ? (Brush)FindResource("ErrorBrush") : (Brush)FindResource("InkBrush");
             _s.CompilerDirectory = tb.Text.Trim().Length == 0 ? null : tb.Text.Trim();
         }
@@ -387,7 +387,7 @@ public sealed class OptionsWindow : Window
         var found = InnoSetupInstallation.FindAll();
         if (found.Count > 0)
         {
-            p.Group(L("Gefundene Installationen"));
+            p.Group(L("Installations found"));
             foreach (var f in found)
             {
                 var b = new Button { Content = LF("Inno Setup {0} – {1}", f.Version, f.Directory), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 2), HorizontalContentAlignment = HorizontalAlignment.Left };
@@ -396,23 +396,23 @@ public sealed class OptionsWindow : Window
                 p.Add(b);
             }
         }
-        p.Group(L("Kompilieren"));
-        p.Check(L("Mit niedriger Priorität kompilieren"), _s.LowPriorityCompile, v => _s.LowPriorityCompile = v);
+        p.Group(L("Compile"));
+        p.Check(L("Compile with low priority"), _s.LowPriorityCompile, v => _s.LowPriorityCompile = v);
         Check();
         return p.Root;
     }
 
     private FrameworkElement SigningPage()
     {
-        var p = new Page("Code-Signing", "Sign-Tools werden an den Compiler übergeben und im Skript mit SignTool=Name verwendet.");
+        var p = new Page("Code Signing", "Sign tools are passed to the compiler and used in the script with SignTool=Name.");
         var list = new ListBox { Height = 200, BorderBrush = (Brush)FindResource("LineBrush") };
         void Fill() { list.Items.Clear(); foreach (var t in _s.SignTools) list.Items.Add($"{t.Name}  =  {t.Command}"); }
         Fill();
         p.Add(list);
-        var b = new Button { Content = L("Bearbeiten …"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        var b = new Button { Content = L("Edit …"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
         b.Click += (_, _) =>
         {
-            var dlg = new ListEditDialog(L("Sign-Tools"), L("Name und Befehl je Sign-Tool. $f steht für die Datei, $q für ein Anführungszeichen."), L("Name"), "Befehl",
+            var dlg = new ListEditDialog(L("Sign Tools"), L("Name and command for each sign tool. $f stands for the file, $q for a quotation mark."), L("Name"), "Command",
                 _s.SignTools.Select(t => (t.Name, t.Command)).ToList(), null) { Owner = this };
             if (dlg.ShowDialog() != true) return;
             _s.SignTools = dlg.Rows.Where(r => r.A.Trim().Length > 0).Select(r => new SignToolDef(r.A.Trim(), r.B)).ToList();
@@ -424,15 +424,15 @@ public sealed class OptionsWindow : Window
 
     private FrameworkElement AssociationPage()
     {
-        var p = new Page("Dateizuordnung", "Verknüpft .iss-Dateien für den aktuellen Benutzer mit diesem Programm. Administratorrechte sind nicht nötig.");
+        var p = new Page("File Association", "Associates .iss files with this program for the current user. Administrator rights are not required.");
         var status = new TextBlock { Margin = new Thickness(0, 0, 0, 10) };
-        void Upd() => status.Text = FileAssociation.IsRegistered() ? L("Zurzeit öffnet Doppelklick auf .iss-Dateien dieses Programm.") : L("Zurzeit ist dieses Programm nicht mit .iss-Dateien verknüpft.");
+        void Upd() => status.Text = FileAssociation.IsRegistered() ? L("Currently, double-clicking .iss files opens this program.") : L("Currently, this program is not associated with .iss files.");
         Upd();
         p.Add(status);
         var sp = new StackPanel { Orientation = Orientation.Horizontal };
-        var reg = new Button { Content = L(".iss-Dateien verknüpfen"), Margin = new Thickness(0, 0, 8, 0) };
+        var reg = new Button { Content = L("Associate .iss files"), Margin = new Thickness(0, 0, 8, 0) };
         reg.Click += (_, _) => { FileAssociation.Register(); Upd(); };
-        var unreg = new Button { Content = L("Verknüpfung entfernen") };
+        var unreg = new Button { Content = L("Remove association") };
         unreg.Click += (_, _) => { FileAssociation.Unregister(); Upd(); };
         sp.Children.Add(reg); sp.Children.Add(unreg);
         p.Add(sp);
@@ -462,13 +462,13 @@ public static class FileAssociation
     {
         var exe = Environment.ProcessPath!;
         using (var k = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}"))
-            k.SetValue("", L("Inno-Setup-Skript"));
+            k.SetValue("", L("Inno Setup script"));
         using (var k = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}\DefaultIcon"))
             k.SetValue("", $"\"{exe}\",0");
         using (var k = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}\shell\open\command"))
             k.SetValue("", $"\"{exe}\" \"%1\"");
         using (var k = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}\shell\compile"))
-            k.SetValue("", "Mit Script Workbench kompilieren");
+            k.SetValue("", "Compile with Script Workbench");
         using (var k = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}\shell\compile\command"))
             k.SetValue("", $"\"{exe}\" -compile \"%1\"");
         using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\.iss\OpenWithProgids"))

@@ -86,14 +86,14 @@ Translations are JSON files. Put them in the `Languages` folder next to the prog
 ```json
 {
  "_name": "Français",
- "_Datei": "_Fichier",
- "Neues Skript": "Nouveau script"
+ "_File": "_Fichier",
+ "New Script": "Nouveau script"
 }
 ```
 
-- Keys are the original German UI texts, and `_` marks the access key.
-- Missing entries fall back to German, so a partial translation already works.
-- [`src/ScriptWorkbench/Languages/en.json`](src/ScriptWorkbench/Languages/en.json) is a complete template.
+- Keys are the English UI texts, and `_` marks the access key.
+- Missing entries fall back to English, so a partial translation already works.
+- [`src/ScriptWorkbench/Languages/de.json`](src/ScriptWorkbench/Languages/de.json) is a complete template.
 
 New languages are welcome as pull requests.
 

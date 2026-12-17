@@ -23,7 +23,7 @@
             <Separator DockPanel.Dock="Left" Background="#3C5468"/>
             <StatusBarItem DockPanel.Dock="Left" MinWidth="70"><TextBlock x:Name="StReadOnly"/></StatusBarItem>
             <Separator DockPanel.Dock="Left" Background="#3C5468"/>
-            <StatusBarItem DockPanel.Dock="Left" MinWidth="95"><TextBlock x:Name="StInsert" Text="Einfügen"/></StatusBarItem>
+            <StatusBarItem DockPanel.Dock="Left" MinWidth="95"><TextBlock x:Name="StInsert" Text="Insert"/></StatusBarItem>
             <Separator DockPanel.Dock="Left" Background="#3C5468"/>
             <StatusBarItem DockPanel.Dock="Left" MinWidth="75"><TextBlock x:Name="StModified"/></StatusBarItem>
             <Separator DockPanel.Dock="Left" Background="#3C5468"/>

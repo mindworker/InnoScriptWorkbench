@@ -36,7 +36,7 @@ public sealed class EntryDialog : Window
     public static string? Edit(ScriptDocument doc, string section, string? line)
     {
         var info = InnoSchema.Instance.Section(section);
-        if (info == null) { Ui.Warn(LF("Für [{0}] gibt es keinen Eigenschaftsdialog.", section)); return null; }
+        if (info == null) { Ui.Warn(LF("There is no properties dialog for [{0}].", section)); return null; }
         var dlg = new EntryDialog(doc, section, info, line == null ? new Entry() : Entry.Parse(line));
         return dlg.ShowDialog() == true ? dlg.Result : null;
     }
@@ -52,7 +52,7 @@ public sealed class EntryDialog : Window
     {
         _doc = doc; _section = section; _info = info; _entry = entry.Clone();
         Ui.ApplyDialogStyle(this);
-        Title = LF("Eigenschaften – [{0}]", section);
+        Title = LF("Properties – [{0}]", section);
         Width = 640; Height = 600; MinWidth = 520; MinHeight = 420;
         ResizeMode = ResizeMode.CanResizeWithGrip;
 
@@ -60,7 +60,7 @@ public sealed class EntryDialog : Window
         var band = new Border { Style = (Style)FindResource("DialogBand") };
         var bs = new StackPanel();
         bs.Children.Add(new TextBlock { Text = SectionColumns.Title(section), Style = (Style)FindResource("DialogBandTitle") });
-        bs.Children.Add(new TextBlock { Text = LF("Eintrag in [{0}]. Leere Felder werden nicht ins Skript geschrieben. F1 öffnet die Hilfe von Inno Setup.", section), Style = (Style)FindResource("DialogBandText") });
+        bs.Children.Add(new TextBlock { Text = LF("Entry in [{0}]. Empty fields are not written to the script. F1 opens the Inno Setup help.", section), Style = (Style)FindResource("DialogBandText") });
         band.Child = bs;
         DockPanel.SetDock(band, Dock.Top);
         root.Children.Add(band);
@@ -68,8 +68,8 @@ public sealed class EntryDialog : Window
         var bar = new Border { Style = (Style)FindResource("ButtonBar") };
         var barDock = new DockPanel();
         var ok = new Button { Content = L("OK"), IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };
-        var cancel = new Button { Content = L("Abbrechen"), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
-        var help = new Button { Content = L("Hilfe"), };
+        var cancel = new Button { Content = L("Cancel"), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
+        var help = new Button { Content = L("Help"), };
         ok.Click += (_, _) => Accept();
         help.Click += (_, _) => HelpService.ShowTopic(info.Topic);
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -82,10 +82,10 @@ public sealed class EntryDialog : Window
         root.Children.Add(bar);
 
         var tabs = new TabControl { Margin = new Thickness(12, 12, 12, 6) };
-        tabs.Items.Add(new TabItem { Header = L("Allgemein"), Content = GeneralPage() });
-        foreach (var (p, title, sec) in new[] { ("Components", "Komponenten", "Components"), ("Tasks", "Tasks", "Tasks"), ("Languages", "Sprachen", "Languages") })
+        tabs.Items.Add(new TabItem { Header = L("General"), Content = GeneralPage() });
+        foreach (var (p, title, sec) in new[] { ("Components", "Components", "Components"), ("Tasks", "Tasks", "Tasks"), ("Languages", "Languages", "Languages") })
             if (info.Param(p) != null) tabs.Items.Add(new TabItem { Header = title, Content = ListPage(p, sec) });
-        if (info.Params.Any(p => ExtraParams.Contains(p.Name))) tabs.Items.Add(new TabItem { Header = L("Zusätzlich"), Content = ExtraPage() });
+        if (info.Params.Any(p => ExtraParams.Contains(p.Name))) tabs.Items.Add(new TabItem { Header = L("Additional"), Content = ExtraPage() });
         root.Children.Add(tabs);
         Content = root;
         PreviewKeyDown += (_, e) => { if (e.Key == Key.F1) { HelpService.ShowTopic(info.Topic); e.Handled = true; } };
@@ -123,7 +123,7 @@ public sealed class EntryDialog : Window
         _getters[p.Name] = () => tb.Text;
         if (!FileParams.Contains(p.Name) && !(p.Name.Equals("Filename", StringComparison.OrdinalIgnoreCase) && _section is "Run" or "UninstallRun" or "Icons" or "INI"))
             return tb;
-        var btn = new Button { Content = "…", MinWidth = 30, Margin = new Thickness(4, 0, 0, 0), ToolTip = L("Datei auswählen") };
+        var btn = new Button { Content = "…", MinWidth = 30, Margin = new Thickness(4, 0, 0, 0), ToolTip = L("Select File") };
         btn.Click += (_, _) =>
         {
             var f = Ui.PickFile(initialDir: _doc.SourceDirectory);
@@ -189,7 +189,7 @@ public sealed class EntryDialog : Window
         var panel = new DockPanel { Margin = new Thickness(12) };
         var manual = new TextBox { Text = simple ? "" : value };
         var manualPanel = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
-        manualPanel.Children.Add(new TextBlock { Text = L("Manueller Listeneintrag (Ausdruck mit and/or/not; ersetzt die Auswahl oben):"), Foreground = (Brush)FindResource("MutedTextBrush"), Margin = new Thickness(0, 0, 0, 4) });
+        manualPanel.Children.Add(new TextBlock { Text = L("Manual list entry (expression with and/or/not; replaces the selection above):"), Foreground = (Brush)FindResource("MutedTextBrush"), Margin = new Thickness(0, 0, 0, 4) });
         manualPanel.Children.Add(manual);
         DockPanel.SetDock(manualPanel, Dock.Bottom);
         panel.Children.Add(manualPanel);
@@ -197,7 +197,7 @@ public sealed class EntryDialog : Window
         var boxes = names.Select(n => new CheckBox { Content = n, IsChecked = simple && parts.Contains(n, StringComparer.OrdinalIgnoreCase), Margin = new Thickness(2) }).ToList();
         foreach (var b in boxes) list.Items.Add(b);
         if (names.Count == 0)
-            list.Items.Add(new TextBlock { Text = LF("Im Skript gibt es noch keine Einträge in [{0}].", sourceSection), Foreground = (Brush)FindResource("MutedTextBrush"), Margin = new Thickness(4) });
+            list.Items.Add(new TextBlock { Text = LF("The script has no entries in [{0}] yet.", sourceSection), Foreground = (Brush)FindResource("MutedTextBrush"), Margin = new Thickness(4) });
         panel.Children.Add(list);
         _getters[param] = () => manual.Text.Trim().Length > 0 ? manual.Text.Trim() : string.Join(' ', boxes.Where(b => b.IsChecked == true).Select(b => (string)b.Content));
         return panel;
@@ -217,8 +217,8 @@ public sealed class EntryDialog : Window
             }
             var label = p.Name switch
             {
-                "MinVersion" => "Mindest-Windows-Version", "OnlyBelowVersion" => "Nur unter Windows-Version", "Permissions" => "Rechte",
-                "Attribs" => "Attribute", _ => p.Name,
+                "MinVersion" => "Mindest-Windows-Version", "OnlyBelowVersion" => "Nur unter Windows-Version", "Permissions" => "Permissions",
+                "Attribs" => "Attributes", _ => p.Name,
             };
             AddRow(g, label, f, p.Required);
         }
@@ -228,7 +228,7 @@ public sealed class EntryDialog : Window
     private void Accept()
     {
         var missing = _info.Params.Where(p => p.Required && _getters.TryGetValue(p.Name, out var g) && string.IsNullOrWhiteSpace(g()))
-            .Select(p => LF("Bitte einen Wert für „{0}“ eingeben.", p.Name)).ToList();
+            .Select(p => LF("Please enter a value for “{0}”.", p.Name)).ToList();
         if (missing.Count > 0) { Ui.Warn(string.Join("\n", missing), Title); return; }
         foreach (var (name, get) in _getters)
         {
@@ -256,17 +256,17 @@ public static class MessageDialog
         bool custom = section.Equals("CustomMessages", StringComparison.OrdinalIgnoreCase);
         DirectiveLine.TryParse(line ?? "", out var d);
         var (lang, id) = line != null ? d.SplitKey() : (null, "");
-        var f = new FormDialog(custom ? "Eigene Meldung" : "Meldung",
-            custom ? L("Eigene Meldung, im Skript über {cm:ID} verwendbar.") : "Ersetzt einen Standardtext von Inno Setup.", 600);
+        var f = new FormDialog(custom ? "Eigene Meldung" : "Message",
+            custom ? L("Custom message, usable in the script via {cm:ID}.") : "Ersetzt einen Standardtext von Inno Setup.", 600);
         var ids = custom
             ? doc.Model.LinesOfSection("CustomMessages").Select(l => DirectiveLine.TryParse(l.Text, out var x) ? x.SplitKey().Name : null).OfType<string>().Distinct().ToList()
             : schema.Messages.Select(m => m.Id).ToList();
-        var idField = f.AddCombo(L("Meldungs-ID"), ids, id, editable: true, required: true);
-        var langField = f.AddCombo(L("Sprache"), new[] { "" }.Concat(doc.Model.EntryNames("Languages")), lang ?? "", editable: true);
+        var idField = f.AddCombo(L("Message ID"), ids, id, editable: true, required: true);
+        var langField = f.AddCombo(L("Language"), new[] { "" }.Concat(doc.Model.EntryNames("Languages")), lang ?? "", editable: true);
         FormField? std = null;
         if (!custom)
         {
-            std = f.AddReadOnly("Standardtext", schema.DefaultMessage(id) ?? "", multiline: true);
+            std = f.AddReadOnly("Default text", schema.DefaultMessage(id) ?? "", multiline: true);
             ((ComboBox)idField.Control).SelectionChanged += (_, e) =>
             {
                 if (e.AddedItems.Count > 0 && e.AddedItems[0] is string s) std.Value = schema.DefaultMessage(s) ?? "";
@@ -274,7 +274,7 @@ public static class MessageDialog
         }
         var text = f.AddText(L("Text"), line != null ? d.Value : "", multiline: true);
         f.HelpTopic = () => schema.Section(section)?.Topic ?? (custom ? "topic_custommessagessection.htm" : "topic_messagessection.htm");
-        f.Validate = () => idField.Value.Contains('=') || idField.Value.Contains(' ') ? L("Die Meldungs-ID darf weder Leerzeichen noch „=“ enthalten.") : null;
+        f.Validate = () => idField.Value.Contains('=') || idField.Value.Contains(' ') ? L("The message ID must not contain spaces or “=”.") : null;
         if (!f.ShowDialog()) return null;
         var key = (langField.Value.Trim().Length > 0 ? langField.Value.Trim() + "." : "") + idField.Value.Trim();
         return key + "=" + text.Value.Replace("\r\n", "%n").Replace("\n", "%n");

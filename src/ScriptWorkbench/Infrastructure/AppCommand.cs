@@ -19,7 +19,7 @@ public sealed class AppCommand : ICommand
     private readonly string _text;
     /// <summary>Menütext in der aktuellen Sprache.</summary>
     public string Text => L(_text);
-    /// <summary>Deutscher Originaltext (Schlüssel).</summary>
+    /// <summary>English source text (key).</summary>
     public string SourceText => _text;
     public string? Glyph { get; }
     public string? DefaultGesture { get; }
@@ -47,7 +47,7 @@ public sealed class AppCommand : ICommand
         catch { return null; }
     }
 
-    /// <summary>Anzeigetext des Kürzels auf Deutsch.</summary>
+    /// <summary>Display text of the shortcut, localized.</summary>
     public string GestureText => DisplayGesture(Gesture);
 
     public static string DisplayGesture(string? g)
@@ -56,8 +56,8 @@ public sealed class AppCommand : ICommand
         var parts = g.Split('+').Select(p => p.Trim()).Select(p =>
             p.Length == 2 && p[0] == 'D' && char.IsDigit(p[1]) ? p[1..] : p switch
             {
-                "Ctrl" => L("Strg"), "Shift" => L("Umschalt"), "Insert" => L("Einfg"), "Delete" => L("Entf"),
-                "Return" or "Enter" => L("Eingabe"), "Space" => L("Leertaste"), "Tab" => "Tab", _ => p,
+                "Ctrl" => L("Ctrl"), "Shift" => L("Shift"), "Insert" => L("Ins"), "Delete" => L("Del"),
+                "Return" or "Enter" => L("Input"), "Space" => L("Space"), "Tab" => "Tab", _ => p,
             });
         return string.Join("+", parts);
     }

@@ -41,7 +41,7 @@ public sealed class DllCompiler : IDisposable
         if (!Environment.Is64BitProcess) throw new PlatformNotSupportedException("Nur 64-Bit");
         _lib = LoadLibraryExW(inst.CompilerDllPath, IntPtr.Zero, 0x8 /* LOAD_WITH_ALTERED_SEARCH_PATH */);
         if (_lib == IntPtr.Zero)
-            throw new InvalidOperationException(LF("ISCmplr.dll konnte nicht geladen werden (Fehler {0}). Die DLL muss 64-Bit sein (Inno Setup 7).", Marshal.GetLastWin32Error()));
+            throw new InvalidOperationException(LF("ISCmplr.dll could not be loaded (error {0}). The DLL must be 64-bit (Inno Setup 7).", Marshal.GetLastWin32Error()));
         _compile = Marshal.GetDelegateForFunctionPointer<CompileScriptProc>(NativeLibrary.GetExport(_lib, "ISDllCompileScriptW"));
         _getVersion = Marshal.GetDelegateForFunctionPointer<GetVersionProc>(NativeLibrary.GetExport(_lib, "ISDllGetVersion"));
     }
@@ -165,8 +165,8 @@ public sealed class DllCompiler : IDisposable
             var rc = _compile(prm);
             GC.KeepAlive(cb);
             result.Success = rc == 0;
-            if (rc == 3) result.ErrorMessage = L("Es läuft bereits eine Kompilierung.");
-            if (rc == 1) result.ErrorMessage = L("Ungültige Parameter an den Compiler.");
+            if (rc == 3) result.ErrorMessage = L("A compilation is already running.");
+            if (rc == 1) result.ErrorMessage = L("Invalid parameters passed to the compiler.");
         }
         finally
         {

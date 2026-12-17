@@ -16,10 +16,10 @@ public sealed class FindReplaceDialog : Window
     private readonly MainWindow _main;
     private readonly ComboBox _find = new() { IsEditable = true };
     private readonly ComboBox _replace = new() { IsEditable = true };
-    private readonly CheckBox _cbCase = new() { Content = L("Groß-/Kleinschreibung beachten") };
-    private readonly CheckBox _cbWord = new() { Content = L("Nur ganzes Wort") };
-    private readonly CheckBox _cbRegex = new() { Content = L("Regulärer Ausdruck") };
-    private readonly CheckBox _cbSelection = new() { Content = L("Nur in der Auswahl") };
+    private readonly CheckBox _cbCase = new() { Content = L("Match case") };
+    private readonly CheckBox _cbWord = new() { Content = L("Whole word only") };
+    private readonly CheckBox _cbRegex = new() { Content = L("Regular expression") };
+    private readonly CheckBox _cbSelection = new() { Content = L("In selection only") };
     private readonly TextBlock _status = new() { Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("MutedTextBrush"), Margin = new Thickness(0, 8, 0, 0) };
     private readonly StackPanel _replaceRow = new();
     private readonly Button _btnReplace, _btnReplaceAll;
@@ -41,7 +41,7 @@ public sealed class FindReplaceDialog : Window
         var ed = main.Active?.Editor;
         if (ed == null) return;
         main.Active!.ShowView("Script");
-        if (!DoFind(ed, forward)) Ui.Info(LF("„{0}“ wurde nicht gefunden.", _lastSearch));
+        if (!DoFind(ed, forward)) Ui.Info(LF("“{0}” was not found.", _lastSearch));
     }
 
     private FindReplaceDialog(MainWindow main)
@@ -49,7 +49,7 @@ public sealed class FindReplaceDialog : Window
         _main = main;
         Ui.ApplyDialogStyle(this);
         Owner = main;
-        Title = L("Suchen");
+        Title = L("Find");
         Width = 520; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         _cbCase.IsChecked = _case; _cbWord.IsChecked = _word; _cbRegex.IsChecked = _regex;
         _find.ItemsSource = History; _replace.Text = _lastReplace;
@@ -59,9 +59,9 @@ public sealed class FindReplaceDialog : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel();
-        left.Children.Add(new Label { Content = L("_Suchen nach:"), Target = _find, Padding = new Thickness(0, 0, 0, 3) });
+        left.Children.Add(new Label { Content = L("_Find what:"), Target = _find, Padding = new Thickness(0, 0, 0, 3) });
         left.Children.Add(_find);
-        _replaceRow.Children.Add(new Label { Content = L("_Ersetzen durch:"), Target = _replace, Padding = new Thickness(0, 8, 0, 3) });
+        _replaceRow.Children.Add(new Label { Content = L("Replace _with:"), Target = _replace, Padding = new Thickness(0, 8, 0, 3) });
         _replaceRow.Children.Add(_replace);
         left.Children.Add(_replaceRow);
         var opts = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
@@ -78,12 +78,12 @@ public sealed class FindReplaceDialog : Window
             right.Children.Add(b);
             return b;
         }
-        B(L("_Weitersuchen"), (_, _) => Run(() => DoFindReport(true)), true);
-        B(L("_Rückwärts"), (_, _) => Run(() => DoFindReport(false)));
-        B(L("_Alle finden"), (_, _) => Run(FindAll));
-        _btnReplace = B(L("E_rsetzen"), (_, _) => Run(ReplaceOne));
-        _btnReplaceAll = B(L("Alle e_rsetzen"), (_, _) => Run(ReplaceAll));
-        var close = B(L("Schließen"), (_, _) => Hide());
+        B(L("Find _Next"), (_, _) => Run(() => DoFindReport(true)), true);
+        B(L("_Backward"), (_, _) => Run(() => DoFindReport(false)));
+        B(L("Find _All"), (_, _) => Run(FindAll));
+        _btnReplace = B(L("_Replace"), (_, _) => Run(ReplaceOne));
+        _btnReplaceAll = B(L("Replace A_ll"), (_, _) => Run(ReplaceAll));
+        var close = B(L("Close"), (_, _) => Hide());
         close.IsCancel = true;
         Grid.SetColumn(right, 1);
         grid.Children.Add(right);
@@ -93,7 +93,7 @@ public sealed class FindReplaceDialog : Window
 
     private void SetMode(bool replace)
     {
-        Title = replace ? "Ersetzen" : "Suchen";
+        Title = replace ? "Replace" : "Find";
         _replaceRow.Visibility = replace ? Visibility.Visible : Visibility.Collapsed;
         _btnReplace.Visibility = _btnReplaceAll.Visibility = replace ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -109,7 +109,7 @@ public sealed class FindReplaceDialog : Window
         if (_main.Active == null) return;
         _main.Active.ShowView("Script");
         try { a(); }
-        catch (ArgumentException ex) { _status.Text = L("Ungültiger regulärer Ausdruck: ") + ex.Message; }
+        catch (ArgumentException ex) { _status.Text = L("Invalid regular expression: ") + ex.Message; }
     }
 
     private static Regex BuildRegex()
@@ -147,7 +147,7 @@ public sealed class FindReplaceDialog : Window
     private void DoFindReport(bool forward)
     {
         var ed = _main.Active!.Editor;
-        _status.Text = DoFind(ed, forward) ? LF("Gefunden in Zeile {0}.", ed.TextArea.Caret.Line) : LF("„{0}“ wurde nicht gefunden.", _lastSearch);
+        _status.Text = DoFind(ed, forward) ? LF("Found on line {0}.", ed.TextArea.Caret.Line) : LF("“{0}” was not found.", _lastSearch);
     }
 
     private void FindAll()
@@ -155,7 +155,7 @@ public sealed class FindReplaceDialog : Window
         var ed = _main.Active!.Editor;
         var rx = BuildRegex();
         var matches = rx.Matches(ed.Text).Cast<Match>().ToList();
-        _status.Text = matches.Count == 0 ? LF("„{0}“ wurde nicht gefunden.", _lastSearch) : LF("{0} Fundstelle(n) in der Compiler-Ausgabe aufgelistet.", matches.Count);
+        _status.Text = matches.Count == 0 ? LF("“{0}” was not found.", _lastSearch) : LF("{0} match(es) listed in the compiler output.", matches.Count);
         _main.ShowSearchResults(_lastSearch, matches.Select(m =>
         {
             var line = ed.Document.GetLineByOffset(m.Index);
@@ -188,7 +188,7 @@ public sealed class FindReplaceDialog : Window
         int len = inSel ? ed.SelectionLength : ed.Document.TextLength;
         var text = ed.Document.GetText(start, len);
         var matches = rx.Matches(text).Cast<Match>().ToList();
-        if (matches.Count == 0) { _status.Text = LF("„{0}“ wurde nicht gefunden.", _lastSearch); return; }
+        if (matches.Count == 0) { _status.Text = LF("“{0}” was not found.", _lastSearch); return; }
         ed.Document.BeginUpdate();
         try
         {
@@ -196,6 +196,6 @@ public sealed class FindReplaceDialog : Window
                 ed.Document.Replace(start + m.Index, m.Length, _regex ? m.Result(_lastReplace) : _lastReplace);
         }
         finally { ed.Document.EndUpdate(); }
-        _status.Text = LF("{0} Stelle(n) ersetzt.", matches.Count);
+        _status.Text = LF("{0} occurrence(s) replaced.", matches.Count);
     }
 }

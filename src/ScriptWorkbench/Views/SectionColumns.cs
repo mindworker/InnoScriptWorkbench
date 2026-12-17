@@ -5,32 +5,32 @@ public static class SectionColumns
 {
     public static readonly (string Param, string Header)[] Common =
     [
-        ("MinVersion", "Min.-Version"), ("OnlyBelowVersion", "Max.-Version"), ("Components", "Komponenten"), ("Tasks", "Tasks"),
-        ("Languages", "Sprachen"), ("Check", "Check"), ("BeforeInstall", "BeforeInstall"), ("AfterInstall", "AfterInstall"),
+        ("MinVersion", "Min. Version"), ("OnlyBelowVersion", "Max. Version"), ("Components", "Components"), ("Tasks", "Tasks"),
+        ("Languages", "Languages"), ("Check", "Check"), ("BeforeInstall", "BeforeInstall"), ("AfterInstall", "AfterInstall"),
     ];
 
     private static readonly Dictionary<string, (string, string)[]> Own = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Types"] = [("Name", "Name"), ("Description", "Beschreibung"), ("Flags", "Flags")],
-        ["Components"] = [("Name", "Name"), ("Description", "Beschreibung"), ("ExtraDiskSpaceRequired", "Platzbedarf"), ("Types", "Typen"), ("Flags", "Flags")],
-        ["Tasks"] = [("Name", "Name"), ("Description", "Beschreibung"), ("GroupDescription", "Gruppenbeschreibung"), ("Flags", "Flags"), ("Components", "Komponenten")],
-        ["Dirs"] = [("Name", "Name"), ("Flags", "Flags"), ("Attribs", "Attribute"), ("Permissions", "Rechte")],
-        ["Files"] = [("Source", "Quelle"), ("DestName", "Zielname"), ("#type", "Dateityp"), ("#srcdir", "Quellordner"), ("DestDir", "Zielordner"),
-            ("Flags", "Flags"), ("Attribs", "Attribute"), ("FontInstall", "FontInstall"), ("ExternalSize", "ExternalSize"),
-            ("StrongAssemblyName", "StrongAssemblyName"), ("Permissions", "Rechte"), ("Excludes", "Excludes")],
-        ["Icons"] = [("Name", "Name"), ("Filename", "Dateiname"), ("WorkingDir", "Arbeitsverzeichnis"), ("AppUserModelID", "AppUserModelID"),
-            ("Flags", "Flags"), ("IconFilename", "Symboldatei"), ("IconIndex", "Symbolindex"), ("Parameters", "Parameter"), ("Comment", "Kommentar"), ("HotKey", "Hotkey")],
-        ["INI"] = [("Filename", "Dateiname"), ("Section", "Sektion"), ("Key", "Schlüssel"), ("String", "Wert"), ("Flags", "Flags")],
-        ["InstallDelete"] = [("Type", "Typ"), ("Name", "Dateiname")],
-        ["UninstallDelete"] = [("Type", "Typ"), ("Name", "Dateiname")],
-        ["Registry"] = [("Root", "Root"), ("Subkey", "Unterschlüssel"), ("ValueType", "Werttyp"), ("ValueName", "Wertname"), ("ValueData", "Wertdaten"), ("Flags", "Flags"), ("Permissions", "Rechte")],
-        ["Run"] = [("Filename", "Dateiname"), ("Parameters", "Parameter"), ("WorkingDir", "Arbeitsverzeichnis"), ("Flags", "Flags"), ("Description", "Beschreibung"), ("StatusMsg", "StatusMsg"), ("Verb", "Verb"), ("RunOnceId", "RunOnceId")],
-        ["UninstallRun"] = [("Filename", "Dateiname"), ("Parameters", "Parameter"), ("WorkingDir", "Arbeitsverzeichnis"), ("Flags", "Flags"), ("StatusMsg", "StatusMsg"), ("Verb", "Verb"), ("RunOnceId", "RunOnceId")],
+        ["Types"] = [("Name", "Name"), ("Description", "Description"), ("Flags", "Flags")],
+        ["Components"] = [("Name", "Name"), ("Description", "Description"), ("ExtraDiskSpaceRequired", "Required Space"), ("Types", "Types"), ("Flags", "Flags")],
+        ["Tasks"] = [("Name", "Name"), ("Description", "Description"), ("GroupDescription", "Group Description"), ("Flags", "Flags"), ("Components", "Components")],
+        ["Dirs"] = [("Name", "Name"), ("Flags", "Flags"), ("Attribs", "Attributes"), ("Permissions", "Permissions")],
+        ["Files"] = [("Source", "Source"), ("DestName", "Destination Name"), ("#type", "File Type"), ("#srcdir", "Source Folder"), ("DestDir", "Destination Folder"),
+            ("Flags", "Flags"), ("Attribs", "Attributes"), ("FontInstall", "FontInstall"), ("ExternalSize", "ExternalSize"),
+            ("StrongAssemblyName", "StrongAssemblyName"), ("Permissions", "Permissions"), ("Excludes", "Excludes")],
+        ["Icons"] = [("Name", "Name"), ("Filename", "File Name"), ("WorkingDir", "Working Directory"), ("AppUserModelID", "AppUserModelID"),
+            ("Flags", "Flags"), ("IconFilename", "Icon File"), ("IconIndex", "Icon Index"), ("Parameters", "Parameters"), ("Comment", "Comment"), ("HotKey", "Hotkey")],
+        ["INI"] = [("Filename", "File Name"), ("Section", "Section"), ("Key", "Key"), ("String", "Value"), ("Flags", "Flags")],
+        ["InstallDelete"] = [("Type", "Type"), ("Name", "File Name")],
+        ["UninstallDelete"] = [("Type", "Type"), ("Name", "File Name")],
+        ["Registry"] = [("Root", "Root"), ("Subkey", "Subkey"), ("ValueType", "Value Type"), ("ValueName", "Value Name"), ("ValueData", "Value Data"), ("Flags", "Flags"), ("Permissions", "Permissions")],
+        ["Run"] = [("Filename", "File Name"), ("Parameters", "Parameters"), ("WorkingDir", "Working Directory"), ("Flags", "Flags"), ("Description", "Description"), ("StatusMsg", "StatusMsg"), ("Verb", "Verb"), ("RunOnceId", "RunOnceId")],
+        ["UninstallRun"] = [("Filename", "File Name"), ("Parameters", "Parameters"), ("WorkingDir", "Working Directory"), ("Flags", "Flags"), ("StatusMsg", "StatusMsg"), ("Verb", "Verb"), ("RunOnceId", "RunOnceId")],
         ["Languages"] = [("Name", "Name"), ("MessagesFile", "MessagesFile"), ("LicenseFile", "LicenseFile"), ("InfoBeforeFile", "InfoBeforeFile"), ("InfoAfterFile", "InfoAfterFile")],
-        ["PreCompile"] = [("Name", "Dateiname"), ("Parameters", "Parameter"), ("Flags", "Flags")],
-        ["PostCompile"] = [("Name", "Dateiname"), ("Parameters", "Parameter"), ("Flags", "Flags")],
-        ["Messages"] = [("#id", "Meldungs-ID"), ("#lang", "Sprache"), ("#text", "Text")],
-        ["CustomMessages"] = [("#id", "Meldungs-ID"), ("#lang", "Sprache"), ("#text", "Text")],
+        ["PreCompile"] = [("Name", "File Name"), ("Parameters", "Parameters"), ("Flags", "Flags")],
+        ["PostCompile"] = [("Name", "File Name"), ("Parameters", "Parameters"), ("Flags", "Flags")],
+        ["Messages"] = [("#id", "Message ID"), ("#lang", "Language"), ("#text", "Text")],
+        ["CustomMessages"] = [("#id", "Message ID"), ("#lang", "Language"), ("#text", "Text")],
     };
 
     public static bool IsMessages(string section) =>
@@ -48,31 +48,31 @@ public static class SectionColumns
         return list;
     }
 
-    /// <summary>Deutsche Bezeichnungen der Abschnitte für Baum und Menüs.</summary>
-    public static string Title(string section) => L(TitleDe(section));
+    /// <summary>English titles of the sections for tree and menus.</summary>
+    public static string Title(string section) => L(TitleEn(section));
 
-    private static string TitleDe(string section) => section.ToLowerInvariant() switch
+    private static string TitleEn(string section) => section.ToLowerInvariant() switch
     {
-        "setup" => "Setup-Optionen",
-        "types" => "Typen",
-        "components" => "Komponenten",
+        "setup" => "Setup Options",
+        "types" => "Types",
+        "components" => "Components",
         "tasks" => "Tasks",
-        "dirs" => "Verzeichnisse",
-        "files" => "Dateien",
-        "icons" => "Verknüpfungen",
-        "ini" => "INI-Einträge",
-        "installdelete" => "Beim Installieren löschen",
-        "uninstalldelete" => "Beim Deinstallieren löschen",
-        "languages" => "Sprachen",
-        "messages" => "Meldungen",
-        "custommessages" => "Eigene Meldungen",
-        "langoptions" => "Sprachoptionen",
+        "dirs" => "Directories",
+        "files" => "Files",
+        "icons" => "Shortcuts",
+        "ini" => "INI Entries",
+        "installdelete" => "Delete on Install",
+        "uninstalldelete" => "Delete on Uninstall",
+        "languages" => "Languages",
+        "messages" => "Messages",
+        "custommessages" => "Custom Messages",
+        "langoptions" => "Language Options",
         "registry" => "Registry",
-        "run" => "Ausführen nach Installation",
-        "uninstallrun" => "Ausführen bei Deinstallation",
+        "run" => "Run After Installation",
+        "uninstallrun" => "Run on Uninstall",
         "code" => "Code",
-        "precompile" => "Vor dem Kompilieren",
-        "postcompile" => "Nach dem Kompilieren",
+        "precompile" => "Before Compile",
+        "postcompile" => "After Compile",
         _ => section,
     };
 

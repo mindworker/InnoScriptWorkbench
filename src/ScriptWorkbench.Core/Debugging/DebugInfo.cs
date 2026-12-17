@@ -24,10 +24,10 @@ public sealed class DebugInfo
     {
         var span = data.AsSpan();
         if (span.Length < 24 || BinaryPrimitives.ReadUInt32LittleEndian(span) != HeaderId)
-            throw new InvalidDataException(L("Unbekanntes Format der Debug-Informationen"));
+            throw new InvalidDataException(L("Unknown debug information format"));
         int version = BinaryPrimitives.ReadInt32LittleEndian(span[4..]);
         if (version != HeaderVersion)
-            throw new InvalidDataException(LF("Debug-Informationen Version {0} wird nicht unterstützt (erwartet {1})", version, HeaderVersion));
+            throw new InvalidDataException(LF("Debug information version {0} is not supported (expected {1})", version, HeaderVersion));
         int entryCount = BinaryPrimitives.ReadInt32LittleEndian(span[8..]);
         int varCount = BinaryPrimitives.ReadInt32LittleEndian(span[12..]);
         int codeLen = BinaryPrimitives.ReadInt32LittleEndian(span[16..]);

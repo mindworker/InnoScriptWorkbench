@@ -50,7 +50,7 @@ public sealed class SetupOptionsWindow : Window
         _lang = new SetupOptionsView(_work, "LangOptions", embedded: true);
 
         Ui.ApplyDialogStyle(this);
-        Title = LF("Setup-Optionen – {0}", doc.DisplayName);
+        Title = LF("Setup Options – {0}", doc.DisplayName);
         Width = 1000; Height = 680; MinWidth = 820; MinHeight = 480;
         ResizeMode = ResizeMode.CanResizeWithGrip;
 
@@ -65,9 +65,9 @@ public sealed class SetupOptionsWindow : Window
             return b;
         }
         var ok = B(L("OK"), () => { CommitFocus(); Apply(); DialogResult = true; }, def: true);
-        B(L("Abbrechen"), () => DialogResult = false, cancel: true);
-        _apply = B(L("Übernehmen"), () => { CommitFocus(); Apply(); });
-        B(L("Hilfe"), ShowHelp);
+        B(L("Cancel"), () => DialogResult = false, cancel: true);
+        _apply = B(L("Apply"), () => { CommitFocus(); Apply(); });
+        B(L("Help"), ShowHelp);
         _apply.IsEnabled = false;
         bar.Child = bp;
         DockPanel.SetDock(bar, Dock.Bottom);
@@ -109,9 +109,9 @@ public sealed class SetupOptionsWindow : Window
     {
         var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
         sp.Children.Add(Glyphs.Icon(glyph, 15, (Brush)FindResource("SlateBrush")));
-        sp.Children.Add(new TextBlock { Text = key == "LangOptions" ? "Sprachoptionen" : SetupOptionsView.CategoryTitle(key), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+        sp.Children.Add(new TextBlock { Text = key == "LangOptions" ? "Language Options" : SetupOptionsView.CategoryTitle(key), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         var it = new TreeViewItem { Header = sp, Tag = key, Padding = new Thickness(2, 2, 6, 2) };
-        System.Windows.Automation.AutomationProperties.SetName(it, key == "LangOptions" ? "Sprachoptionen" : SetupOptionsView.CategoryTitle(key));
+        System.Windows.Automation.AutomationProperties.SetName(it, key == "LangOptions" ? "Language Options" : SetupOptionsView.CategoryTitle(key));
         return it;
     }
 

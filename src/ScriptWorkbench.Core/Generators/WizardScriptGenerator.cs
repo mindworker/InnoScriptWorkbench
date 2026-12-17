@@ -79,8 +79,8 @@ public static class WizardScriptGenerator
         string Url() => d.UseDefines ? "{#MyAppURL}" : d.AppUrl;
         string Exe() => d.UseDefines ? "{#MyAppExeName}" : exeName;
 
-        L(Loc.L("; Skript erstellt mit dem Skript-Assistenten von Script Workbench."));
-        L(Loc.L("; Die Dokumentation zu Inno Setup erläutert alle Abschnitte und Direktiven."));
+        L(Loc.L("; Script created with the Script Workbench script wizard."));
+        L(Loc.L("; The Inno Setup documentation explains all sections and directives."));
         L();
         if (d.UseDefines)
         {
@@ -92,7 +92,7 @@ public static class WizardScriptGenerator
             L();
         }
         L("[Setup]");
-        L(Loc.L("; Hinweis: AppId kennzeichnet diese Anwendung eindeutig. Für andere Anwendungen nicht wiederverwenden."));
+        L(Loc.L("; Note: AppId uniquely identifies this application. Do not reuse it for other applications."));
         L("AppId={{" + Guid.NewGuid().ToString().ToUpperInvariant() + "}");
         L($"AppName={Name()}");
         L($"AppVersion={Ver()}");
@@ -115,7 +115,7 @@ public static class WizardScriptGenerator
             if (!d.AllowDirChange) L("DisableDirPage=yes");
         }
         if (exeName.Length > 0 && !d.NoAppDir) L($"UninstallDisplayIcon={{app}}\\{Exe()}");
-        L(Loc.L("; \"ArchitecturesAllowed=x64compatible\" beschränkt Setup auf Systeme, die x64-Programme ausführen können."));
+        L(Loc.L("; \"ArchitecturesAllowed=x64compatible\" restricts Setup to systems that can run x64 programs."));
         L("ArchitecturesAllowed=x64compatible");
         L("ArchitecturesInstallIn64BitMode=x64compatible");
         if (!d.NoAppDir || exeName.Length > 0)
@@ -169,7 +169,7 @@ public static class WizardScriptGenerator
                 else
                     L($"Source: \"{f.Source}\"; DestDir: \"{f.DestDir}\"; Flags: ignoreversion");
             }
-            L(Loc.L("; Hinweis: \"Flags: ignoreversion\" nicht für gemeinsam genutzte Systemdateien verwenden."));
+            L(Loc.L("; Note: do not use \"Flags: ignoreversion\" for shared system files."));
         }
 
         if (exeName.Length > 0 || d.InternetShortcut || d.UninstallIcon)

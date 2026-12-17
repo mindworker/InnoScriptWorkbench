@@ -74,7 +74,7 @@ public partial class App : Application
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        Ui.Error(L("Unerwarteter Fehler: ") + e.Exception.Message + "\n\n" + e.Exception.GetType().Name);
+        Ui.Error(L("Unexpected error: ") + e.Exception.Message + "\n\n" + e.Exception.GetType().Name);
         e.Handled = true;
     }
 
@@ -119,13 +119,15 @@ public partial class App : Application
 
     // --- Kommandozeile
     private const string UsageText =
-        "Script Workbench – Editor für Inno-Setup-Skripte\n\n" +
-        "Aufruf:\n" +
-        "  ScriptWorkbench.exe [Datei.iss …]\n" +
-        "  ScriptWorkbench.exe -compile \"Datei.iss\"        (auch /cc)\n" +
-        "  ScriptWorkbench.exe -wizard \"Titel\" \"Ziel.iss\"  (auch /wizard)\n" +
-        "  ScriptWorkbench.exe -help                        (auch /?)\n\n" +
-        "Exit-Codes: 0 = OK (auch bei abgebrochenem Assistenten), 1 = ungültige Parameter, 2 = Kompilieren bzw. Speichern fehlgeschlagen.";
+        "Script Workbench – editor for Inno Setup scripts\n" +
+        "\n" +
+        "Usage:\n" +
+        "  ScriptWorkbench.exe [File.iss …]\n" +
+        "  ScriptWorkbench.exe -compile \"File.iss\"        (also /cc)\n" +
+        "  ScriptWorkbench.exe -wizard \"Title\" \"Target.iss\"  (also /wizard)\n" +
+        "  ScriptWorkbench.exe -help                        (also /?)\n" +
+        "\n" +
+        "Exit codes: 0 = OK (also if the wizard is canceled), 1 = invalid parameters, 2 = compiling or saving failed.";
 
     private static void Out(string s)
     {
@@ -159,7 +161,7 @@ public partial class App : Application
         var model = ScriptModel.Parse(ScriptFile.Load(path).Text);
         var dir = Path.GetDirectoryName(path)!;
         var log = new StringBuilder();
-        void L(CompilerMessage m) { var t = (m.Level == MessageLevel.Error ? Loc.L("Fehler: ") : m.Level == MessageLevel.Warning ? Loc.L("Warnung: ") : "") + m.Text; log.AppendLine(t); if (console) Out(t); }
+        void L(CompilerMessage m) { var t = (m.Level == MessageLevel.Error ? Loc.L("Error: ") : m.Level == MessageLevel.Warning ? Loc.L("Warning: ") : "") + m.Text; log.AppendLine(t); if (console) Out(t); }
         var ok = Task.Run(() => PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PreCompile"), dir, "[PreCompile]", L, CancellationToken.None)).GetAwaiter().GetResult();
         if (!ok) return 2;
         var c = new IsccCompiler(inst);
@@ -174,7 +176,7 @@ public partial class App : Application
             return 2;
         }
         ok = Task.Run(() => PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PostCompile"), dir, "[PostCompile]", L, CancellationToken.None)).GetAwaiter().GetResult();
-        if (console) Out(Loc.L("Kompilierung abgeschlossen: ") + r.OutputExe);
+        if (console) Out(Loc.L("Compilation finished: ") + r.OutputExe);
         return ok ? 0 : 2;
     }
 

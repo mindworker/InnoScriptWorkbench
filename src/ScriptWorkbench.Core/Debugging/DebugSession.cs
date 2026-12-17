@@ -107,10 +107,10 @@ public sealed class DebugSession
         };
         // Setup (und die Rechteabfrage beim Neustart mit Administratorrechten) darf sich nach vorn holen
         AllowSetForegroundWindow(ASFW_ANY);
-        _process = Process.Start(psi) ?? throw new InvalidOperationException(L("Prozess konnte nicht gestartet werden"));
+        _process = Process.Start(psi) ?? throw new InvalidOperationException(L("Process could not be started"));
         IsRunning = true; IsPaused = false;
-        Log?.Invoke(LF("*** {0} gestartet", Path.GetFileName(exe)));
-        Log?.Invoke(L("*** Verlangt Setup Administratorrechte, erscheint zuerst die Abfrage der Benutzerkontensteuerung (notfalls in der Taskleiste)."));
+        Log?.Invoke(LF("*** {0} started", Path.GetFileName(exe)));
+        Log?.Invoke(L("*** If Setup requires administrative privileges, the User Account Control prompt appears first (possibly in the taskbar)."));
     }
 
     /// <summary>Für "Ausführen bis Cursor": liefert false, wenn auf der Zeile kein Code erzeugt wurde.</summary>
@@ -145,21 +145,21 @@ public sealed class DebugSession
     public void Detach()
     {
         if (_clientWnd != IntPtr.Zero) SendNotifyMessageW(_clientWnd, WM_DebugClient_Detach, IntPtr.Zero, IntPtr.Zero);
-        Stop(L("Debugger getrennt"));
+        Stop(L("Debugger detached"));
     }
 
     public void Terminate()
     {
         var h = _clientProcess != IntPtr.Zero ? _clientProcess : _process?.Handle ?? IntPtr.Zero;
         if (h == IntPtr.Zero) return;
-        Log?.Invoke(L("*** Prozess wird beendet"));
+        Log?.Invoke(L("*** Process is terminating"));
         TerminateProcess(h, 6);
         if (WaitForSingleObject(h, 5000) != 0x102 && !string.IsNullOrEmpty(_tempDir))
         {
             var dir = _tempDir; _tempDir = null;
-            Log?.Invoke(L("*** Entferne übriges temporäres Verzeichnis: ") + dir);
+            Log?.Invoke(L("*** Removing leftover temporary directory: ") + dir);
             Thread.Sleep(50);
-            try { Directory.Delete(dir, true); } catch { Log?.Invoke(L("*** Temporäres Verzeichnis konnte nicht entfernt werden")); }
+            try { Directory.Delete(dir, true); } catch { Log?.Invoke(L("*** Temporary directory could not be removed")); }
         }
         Stop(null);
     }
@@ -191,24 +191,24 @@ public sealed class DebugSession
     /// <summary>Wertet eine Konstante wie <c>{app}</c> im laufenden Setup aus.</summary>
     public (bool Ok, string Text) EvaluateConstant(string constant)
     {
-        if (_clientWnd == IntPtr.Zero) return (false, L("Setup ist nicht verbunden."));
+        if (_clientWnd == IntPtr.Zero) return (false, L("Setup is not connected."));
         var bytes = Encoding.Unicode.GetBytes(constant);
         var r = SendCopyData(_clientWnd, CD_DebugClient_EvaluateConstantW, bytes);
         return r switch
         {
             1 => (true, _reply ?? ""),
-            2 => (false, _reply ?? "Fehler"),
-            _ => (false, L("Unbekannter Fehler aufgetreten.")),
+            2 => (false, _reply ?? "Error"),
+            _ => (false, L("Unknown error occurred.")),
         };
     }
 
     public (bool Ok, string Text) EvaluateVariable(int fileIndex, int line0, int col0)
     {
-        if (_clientWnd == IntPtr.Zero) return (false, L("Setup ist nicht verbunden."));
+        if (_clientWnd == IntPtr.Zero) return (false, L("Setup is not connected."));
         var v = _info.Variables.FirstOrDefault(x => x.FileIndex == fileIndex && x.Line1 == line0 + 1 && x.Col1 == col0 + 1);
-        if (v.Raw == null) return (false, L("Keine Variable an dieser Stelle."));
+        if (v.Raw == null) return (false, L("No variable at this position."));
         var r = SendCopyData(_clientWnd, CD_DebugClient_EvaluateVariableEntry, v.Raw);
-        return r == 1 ? (true, _reply ?? "") : (false, _reply ?? L("Unbekannter Fehler aufgetreten."));
+        return r == 1 ? (true, _reply ?? "") : (false, _reply ?? L("Unknown error occurred."));
     }
 
     private long SendCopyData(IntPtr target, int id, byte[] data)

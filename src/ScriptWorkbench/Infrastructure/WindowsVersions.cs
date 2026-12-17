@@ -49,7 +49,7 @@ public static class WindowsVersions
     /// <summary>Editierbares Auswahlfeld mit allen bekannten Versionen; freie Eingabe bleibt möglich.</summary>
     public static ComboBox CreateCombo(string value, string? emptyText = null)
     {
-        var cb = new ComboBox { IsEditable = true, ToolTip = L("Windows-Version wählen oder als Haupt.Unter[.Build][spN] eingeben") };
+        var cb = new ComboBox { IsEditable = true, ToolTip = L("Choose a Windows version or enter as Major.Minor[.Build][spN]") };
         if (emptyText != null) cb.Items.Add(emptyText);
         foreach (var k in Known) cb.Items.Add(Display(k));
         cb.Text = value.Length == 0 && emptyText != null ? emptyText : Format(value);

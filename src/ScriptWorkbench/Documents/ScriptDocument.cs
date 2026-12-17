@@ -98,7 +98,7 @@ public sealed class ScriptDocument : Grid
     {
         var old = Editor.Document.Text;
         if (old == newText) return;
-        if (Editor.IsReadOnly) { Ui.Warn(L("Das Skript ist schreibgeschützt.")); return; }
+        if (Editor.IsReadOnly) { Ui.Warn(L("The script is read-only.")); return; }
         int pre = 0, max = Math.Min(old.Length, newText.Length);
         while (pre < max && old[pre] == newText[pre]) pre++;
         int suf = 0;
@@ -181,8 +181,8 @@ public sealed class ScriptDocument : Grid
         try
         {
             var msg = IsDirty
-                ? LF("„{0}“ wurde außerhalb des Programms geändert.\n\nNeu laden und die eigenen Änderungen verwerfen?", DisplayName)
-                : LF("„{0}“ wurde außerhalb des Programms geändert.\n\nNeu laden?", DisplayName);
+                ? LF("“{0}” was changed outside the program.\n\nReload and discard your own changes?", DisplayName)
+                : LF("“{0}” was changed outside the program.\n\nReload?", DisplayName);
             if (Ui.Ask(msg)) Reload();
         }
         finally { _asking = false; }
@@ -205,7 +205,7 @@ public sealed class ScriptDocument : Grid
     public void Apply(ScriptEdit edit)
     {
         if (edit.IsEmpty) return;
-        if (Editor.IsReadOnly) { Ui.Warn(L("Das Skript ist schreibgeschützt.")); return; }
+        if (Editor.IsReadOnly) { Ui.Warn(L("The script is read-only.")); return; }
         var doc = Editor.Document;
         doc.BeginUpdate();
         try

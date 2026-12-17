@@ -21,7 +21,7 @@ public static class ScriptValidator
             if (line.Kind == LineKind.SectionHeader)
             {
                 if (!InnoSchema.AllSectionNames.Contains(line.Section, StringComparer.OrdinalIgnoreCase) && !line.Section.StartsWith('#'))
-                    list.Add(new(line.Index, line.Offset, line.Length, LF("Unbekannter Abschnitt [{0}]", line.Section), DiagnosticSeverity.Warning));
+                    list.Add(new(line.Index, line.Offset, line.Length, LF("Unknown section [{0}]", line.Section), DiagnosticSeverity.Warning));
                 continue;
             }
             if (line.Text.Contains("{#")) continue; // ISPP-Ausdrücke nicht prüfen
@@ -31,11 +31,11 @@ public static class ScriptValidator
                 int start = line.Offset + line.Text.IndexOf(d.Key, StringComparison.Ordinal);
                 var info = schema.Directive(d.Key);
                 if (info == null)
-                    list.Add(new(line.Index, start, d.Key.Length, LF("Unbekannte Direktive \"{0}\"", d.Key), DiagnosticSeverity.Error));
+                    list.Add(new(line.Index, start, d.Key.Length, LF("Unknown directive \"{0}\"", d.Key), DiagnosticSeverity.Error));
                 else if (info.Obsolete)
-                    list.Add(new(line.Index, start, d.Key.Length, LF("Die Direktive \"{0}\" ist überholt", d.Key), DiagnosticSeverity.Warning));
+                    list.Add(new(line.Index, start, d.Key.Length, LF("The directive \"{0}\" is obsolete", d.Key), DiagnosticSeverity.Warning));
                 else if (info.IsPureBool && d.Value.Length > 0 && !IsBool(d.Value))
-                    list.Add(new(line.Index, start, line.Length - (start - line.Offset), LF("\"{0}\" ist kein gültiger Wert (yes/no)", d.Value), DiagnosticSeverity.Error));
+                    list.Add(new(line.Index, start, line.Length - (start - line.Offset), LF("\"{0}\" is not a valid value (yes/no)", d.Value), DiagnosticSeverity.Error));
                 continue;
             }
             if (line.Kind == LineKind.Directive && line.Section.Equals("LangOptions", StringComparison.OrdinalIgnoreCase))
@@ -43,7 +43,7 @@ public static class ScriptValidator
                 if (!DirectiveLine.TryParse(line.Text, out var d)) continue;
                 var name = d.SplitKey().Name;
                 if (!schema.LangOptions.Contains(name, StringComparer.OrdinalIgnoreCase))
-                    list.Add(new(line.Index, line.Offset + line.Text.IndexOf(d.Key, StringComparison.Ordinal), d.Key.Length, LF("Unbekannte Direktive \"{0}\"", name), DiagnosticSeverity.Warning));
+                    list.Add(new(line.Index, line.Offset + line.Text.IndexOf(d.Key, StringComparison.Ordinal), d.Key.Length, LF("Unknown directive \"{0}\"", name), DiagnosticSeverity.Warning));
                 continue;
             }
             if (line.Kind == LineKind.Directive && line.Section.Equals("Messages", StringComparison.OrdinalIgnoreCase))
@@ -51,7 +51,7 @@ public static class ScriptValidator
                 if (!DirectiveLine.TryParse(line.Text, out var d)) continue;
                 var name = d.SplitKey().Name;
                 if (schema.Messages.Count > 0 && schema.DefaultMessage(name) == null)
-                    list.Add(new(line.Index, line.Offset + line.Text.IndexOf(d.Key, StringComparison.Ordinal), d.Key.Length, LF("Unbekannte Meldung \"{0}\"", name), DiagnosticSeverity.Warning));
+                    list.Add(new(line.Index, line.Offset + line.Text.IndexOf(d.Key, StringComparison.Ordinal), d.Key.Length, LF("Unknown message \"{0}\"", name), DiagnosticSeverity.Warning));
                 continue;
             }
             if (line.Kind != LineKind.Entry) continue;
@@ -63,13 +63,13 @@ public static class ScriptValidator
                 int pos = line.Offset + Math.Max(0, line.Text.IndexOf(p.Name + ":", StringComparison.OrdinalIgnoreCase));
                 if (p.Name.Length == 0)
                 {
-                    list.Add(new(line.Index, line.Offset, line.Length, L("Parametername fehlt (Format \"Name: Wert\")"), DiagnosticSeverity.Error));
+                    list.Add(new(line.Index, line.Offset, line.Length, L("Parameter name missing (format \"Name: Value\")"), DiagnosticSeverity.Error));
                     continue;
                 }
                 var pi = sec.Param(p.Name);
                 if (pi == null)
                 {
-                    list.Add(new(line.Index, pos, p.Name.Length, LF("Unbekannter Parameter \"{0}\" in [{1}]", p.Name, line.Section), DiagnosticSeverity.Error));
+                    list.Add(new(line.Index, pos, p.Name.Length, LF("Unknown parameter \"{0}\" in [{1}]", p.Name, line.Section), DiagnosticSeverity.Error));
                     continue;
                 }
                 if (pi.Name.Equals("Flags", StringComparison.OrdinalIgnoreCase) && pi.Flags.Count > 0)
@@ -78,16 +78,16 @@ public static class ScriptValidator
                         if (!pi.Flags.Contains(f, StringComparer.OrdinalIgnoreCase))
                         {
                             int fp = line.Text.IndexOf(f, line.Text.IndexOf(p.Name + ":", StringComparison.OrdinalIgnoreCase) + 1, StringComparison.Ordinal);
-                            list.Add(new(line.Index, line.Offset + Math.Max(0, fp), f.Length, LF("Unbekanntes Flag \"{0}\"", f), DiagnosticSeverity.Error));
+                            list.Add(new(line.Index, line.Offset + Math.Max(0, fp), f.Length, LF("Unknown flag \"{0}\"", f), DiagnosticSeverity.Error));
                         }
                 }
                 else if (pi.Values.Count > 0 && !pi.Name.Equals("Permissions", StringComparison.OrdinalIgnoreCase)
                          && !pi.Values.Contains(p.Value, StringComparer.OrdinalIgnoreCase))
-                    list.Add(new(line.Index, pos, p.Name.Length, LF("\"{0}\" ist kein gültiger Wert für {1}", p.Value, p.Name), DiagnosticSeverity.Error));
+                    list.Add(new(line.Index, pos, p.Name.Length, LF("\"{0}\" is not a valid value for {1}", p.Value, p.Name), DiagnosticSeverity.Error));
             }
             foreach (var req in sec.Params.Where(x => x.Required))
                 if (!e.Has(req.Name))
-                    list.Add(new(line.Index, line.Offset, line.Length, LF("Pflichtparameter \"{0}\" fehlt", req.Name), DiagnosticSeverity.Error));
+                    list.Add(new(line.Index, line.Offset, line.Length, LF("Required parameter \"{0}\" is missing", req.Name), DiagnosticSeverity.Error));
         }
         return list;
     }

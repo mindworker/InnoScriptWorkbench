@@ -36,25 +36,25 @@ public partial class MainWindow
         if (d.FilePath != null && !d.IsDirty) return true;
         if (S.AutoSaveBeforeCompile && d.FilePath != null) return Save(d);
         var msg = d.FilePath == null
-            ? L("Das Skript muss vor dem Kompilieren gespeichert werden. Jetzt speichern?")
-            : L("Das Skript wurde geändert. Vor dem Kompilieren speichern?");
+            ? L("The script must be saved before compiling. Save now?")
+            : L("The script has been modified. Save before compiling?");
         return Ui.Ask(msg) && Save(d);
     }
 
     private bool PreCheck(ScriptDocument d)
     {
-        if (_compiling) { Ui.Info(L("Eine Kompilierung läuft bereits.")); return false; }
+        if (_compiling) { Ui.Info(L("A compilation is already running.")); return false; }
         var inst = AppState.Installation;
         if (inst == null || !File.Exists(inst.IsccPath))
         {
-            Ui.Warn(L("Inno Setup (ISCC.exe) wurde nicht gefunden. Bitte unter Werkzeuge ▸ Optionen ▸ Compiler das Verzeichnis angeben."));
+            Ui.Warn(L("Inno Setup (ISCC.exe) was not found. Please specify the directory under Tools ▸ Options ▸ Compiler."));
             return false;
         }
         if (!EnsureSaved(d)) return false;
         if (S.VerifyCompiledScript)
         {
             var errors = ScriptValidator.Validate(d.Model).Where(x => x.Severity == DiagnosticSeverity.Error).ToList();
-            if (errors.Count > 0 && !Ui.Ask(LF("Die Syntaxprüfung meldet {0} Fehler, z. B.:\n\n{1} (Zeile {2})\n\nTrotzdem kompilieren?", errors.Count, errors[0].Message, errors[0].Line + 1)))
+            if (errors.Count > 0 && !Ui.Ask(LF("The syntax check reports {0} error(s), e.g.:\n\n{1} (line {2})\n\nCompile anyway?", errors.Count, errors[0].Message, errors[0].Line + 1)))
             {
                 d.ShowLine(errors[0].Line);
                 return false;
@@ -97,36 +97,36 @@ public partial class MainWindow
             var model = d.Model;
             if (!await PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PreCompile"), dir, "[PreCompile]", LogC, _compileCts!.Token))
             {
-                Log(_compilerOut, MessageLevel.Error, L("Abbruch: ein Schritt in [PreCompile] ist fehlgeschlagen."));
-                SetInfo(L("Compiler-Fehler!"));
+                Log(_compilerOut, MessageLevel.Error, L("Aborted: a step in [PreCompile] failed."));
+                SetInfo(L("Compiler error!"));
                 return false;
             }
             _iscc = new IsccCompiler(AppState.Installation!);
             _iscc.Message += LogC;
             var r = await _iscc.CompileAsync(new CompileOptions { ScriptPath = d.FilePath!, SignTools = S.SignTools, LowPriority = S.LowPriorityCompile }, _compileCts.Token);
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background); // Ausgabe abarbeiten
-            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, "Kompilierung abgebrochen."); SetInfo(L("Kompilierung abgebrochen.")); return false; }
+            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, "Compilation canceled."); SetInfo(L("Compilation canceled.")); return false; }
             if (!r.Success)
             {
                 ReportCompileError(d, r);
                 return false;
             }
             if (!await PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PostCompile"), dir, "[PostCompile]", LogC, _compileCts.Token))
-                Log(_compilerOut, MessageLevel.Error, L("Ein Schritt in [PostCompile] ist fehlgeschlagen."));
+                Log(_compilerOut, MessageLevel.Error, L("A step in [PostCompile] failed."));
             var done = $"Kompilierung abgeschlossen [{d.DisplayName} um {DateTime.Now:HH:mm:ss}, {r.Elapsed.TotalSeconds:0.0} s]";
             Log(_compilerOut, MessageLevel.Success, done + (r.OutputExe != null ? " – " + r.OutputExe : ""));
             SetInfo(done);
             return true;
         }
-        catch (OperationCanceledException) { Log(_compilerOut, MessageLevel.Warning, "Kompilierung abgebrochen."); return false; }
+        catch (OperationCanceledException) { Log(_compilerOut, MessageLevel.Warning, "Compilation canceled."); return false; }
         catch (Exception ex) { Log(_compilerOut, MessageLevel.Error, "Kompilieren fehlgeschlagen: " + ex.Message); return false; }
         finally { _iscc = null; EndCompileUi(); }
     }
 
     private void ReportCompileError(ScriptDocument d, CompileResult r)
     {
-        SetInfo(L("Compiler-Fehler!"));
-        Log(_compilerOut, MessageLevel.Error, L("Compiler-Fehler!") + (r.ErrorLine > 0 ? $" Zeile {r.ErrorLine}" : "") + (r.ErrorMessage != null ? ": " + r.ErrorMessage : ""), r.ErrorFile, r.ErrorLine);
+        SetInfo(L("Compiler error!"));
+        Log(_compilerOut, MessageLevel.Error, L("Compiler error!") + (r.ErrorLine > 0 ? $" Zeile {r.ErrorLine}" : "") + (r.ErrorMessage != null ? ": " + r.ErrorMessage : ""), r.ErrorFile, r.ErrorLine);
         if (r.ErrorLine <= 0) return;
         ScriptDocument? target = d;
         if (r.ErrorFile != null && !r.ErrorFile.Equals(d.FilePath, StringComparison.OrdinalIgnoreCase) && File.Exists(r.ErrorFile))
@@ -143,7 +143,7 @@ public partial class MainWindow
     private void AbortCompile()
     {
         if (!_compiling) return;
-        if (!Ui.Ask(L("Kompilierung abbrechen?"))) return;
+        if (!Ui.Ask(L("Cancel compilation?"))) return;
         _compileCts?.Cancel();
         _iscc?.Abort();
         _dll?.Abort();
@@ -153,7 +153,7 @@ public partial class MainWindow
 
     private void SetTarget(DebugTarget t)
     {
-        if (_debug?.IsRunning == true) { Ui.Info(L("Das Ziel lässt sich während eines Debug-Laufs nicht ändern.")); return; }
+        if (_debug?.IsRunning == true) { Ui.Info(L("The target cannot be changed during a debug run.")); return; }
         _target = t;
         if (_targetButton?.Content is System.Windows.Controls.StackPanel sp)
             foreach (var tb in sp.Children.OfType<System.Windows.Controls.TextBlock>())
@@ -162,9 +162,9 @@ public partial class MainWindow
 
     private void DebugParameters()
     {
-        var f = new FormDialog(L("Debug-Parameter"), L("Zusätzliche Kommandozeilenparameter für Setup bzw. die Deinstallation, z. B. /LOG oder /LANG=german."));
-        var p = f.AddText(L("Parameter"), S.DebugParameters);
-        var admin = f.AddCheck(L("Als Administrator ausführen"), S.RunAsAdminWhenDebugging);
+        var f = new FormDialog(L("Debug Parameters"), L("Additional command-line parameters for Setup or the uninstaller, e.g. /LOG or /LANG=german."));
+        var p = f.AddText(L("Parameters"), S.DebugParameters);
+        var admin = f.AddCheck(L("Run as administrator"), S.RunAsAdminWhenDebugging);
         if (!f.ShowDialog()) return;
         S.DebugParameters = p.Value;
         S.RunAsAdminWhenDebugging = admin.Checked;
@@ -185,7 +185,7 @@ public partial class MainWindow
         if (d == null) return;
         if (_target == DebugTarget.Uninstall && DebugSession.UninstExe == null)
         {
-            Ui.Info(L("Die Deinstallation lässt sich erst debuggen, nachdem Setup im Debugger erfolgreich installiert hat."));
+            Ui.Info(L("The uninstaller can only be debugged after Setup has been installed successfully in the debugger."));
             return;
         }
         // Für das Debuggen über die Compiler-DLL kompilieren (liefert Debug-Informationen)
@@ -195,7 +195,7 @@ public partial class MainWindow
             if (!PreCheck(d)) return;
             if (!await CompileForDebugAsync(d)) return;
         }
-        if (_debugInfo == null) { Ui.Info(L("Zuerst muss das Skript für den Debugger kompiliert werden.")); return; }
+        if (_debugInfo == null) { Ui.Info(L("The script must be compiled for the debugger first.")); return; }
         if (mode == StepMode.RunToCursor && !SetRunToCursorPending(d)) return;
         StartDebugSession(d, mode);
     }
@@ -208,7 +208,7 @@ public partial class MainWindow
         int line = d.Editor.TextArea.Caret.Line - 1;
         if (fi == null || _debugInfo?.HasCode(fi.Value, line) != true)
         {
-            Ui.Info(L("Auf der Zeile mit dem Cursor wurde kein Code erzeugt. Bitte eine Zeile mit grünem Punkt am Rand wählen."));
+            Ui.Info(L("No code was generated on the cursor line. Please choose a line with a green dot in the margin."));
             return false;
         }
         _pendingRunToCursor = (fi.Value, line);
@@ -222,7 +222,7 @@ public partial class MainWindow
         var fi = FileIndexOf(d);
         if (fi == null || !_debug.SetRunToCursor(fi.Value, d.Editor.TextArea.Caret.Line - 1))
         {
-            Ui.Info(L("Auf der Zeile mit dem Cursor wurde kein Code erzeugt."));
+            Ui.Info(L("No code was generated on the cursor line."));
             return false;
         }
         return true;
@@ -249,16 +249,16 @@ public partial class MainWindow
             var model = d.Model;
             if (!await PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PreCompile"), dir, "[PreCompile]", LogC, _compileCts!.Token))
             {
-                SetInfo(L("Compiler-Fehler!"));
+                SetInfo(L("Compiler error!"));
                 return false;
             }
             CompileResult r;
             try { r = await Task.Run(() => dll.Compile(opts)); }
             finally { dll.Message -= OnMsg; dll.Progress -= OnProgress; }
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
-            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, "Kompilierung abgebrochen."); return false; }
+            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, "Compilation canceled."); return false; }
             if (!r.Success) { ReportCompileError(d, r); return false; }
-            if (r.DebugInfo == null) { Log(_compilerOut, MessageLevel.Error, L("Der Compiler hat keine Debug-Informationen geliefert.")); return false; }
+            if (r.DebugInfo == null) { Log(_compilerOut, MessageLevel.Error, L("The compiler did not provide any debug information.")); return false; }
             _debugInfo = DebugInfo.Parse(r.DebugInfo);
             _debugExe = r.OutputExe;
             _debugDoc = d;
@@ -275,7 +275,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log(_compilerOut, MessageLevel.Error, L("Kompilieren für den Debugger fehlgeschlagen: ") + ex.Message);
+            Log(_compilerOut, MessageLevel.Error, L("Compiling for the debugger failed: ") + ex.Message);
             return false;
         }
         finally { EndCompileUi(); }
@@ -319,10 +319,10 @@ public partial class MainWindow
             doc.Editor.SetDebugLine(line);
             _pausedAt.Add((doc, line));
             BringToFront();
-            SetInfo(LF("Angehalten in Zeile {0}", line + 1));
+            SetInfo(LF("Paused at line {0}", line + 1));
             CommandManager.InvalidateRequerySuggested();
         };
-        _debug.Resumed += () => { ClearPausedMarks(); SetInfo(L("Läuft …")); CommandManager.InvalidateRequerySuggested(); };
+        _debug.Resumed += () => { ClearPausedMarks(); SetInfo(L("Running …")); CommandManager.InvalidateRequerySuggested(); };
         _debug.Log += s => Log(_debugOut, MessageLevel.Debug, s);
         _debug.CallStack += s => { foreach (var l in s.Split('\n', StringSplitOptions.RemoveEmptyEntries)) Log(_debugOut, MessageLevel.Info, "  " + l.TrimEnd('\r')); };
         _debug.RuntimeError += (text, fi, line) =>
@@ -330,9 +330,9 @@ public partial class MainWindow
             var doc = DocOfFileIndex(fi, true);
             if (doc != null && line >= 0) { Activate(doc); doc.ShowView("Script"); doc.Editor.SetDebugLine(line); _pausedAt.Add((doc, line)); }
             BringToFront();
-            Log(_debugOut, MessageLevel.Error, L("Laufzeitfehler") + (line >= 0 ? LF(" in Zeile {0}", line + 1) : "") + ": " + text);
+            Log(_debugOut, MessageLevel.Error, L("Runtime error") + (line >= 0 ? LF(" at line {0}", line + 1) : "") + ": " + text);
             if (S.PauseOnExceptions)
-                Ui.Error(L("Laufzeitfehler") + (line >= 0 ? LF(" in Zeile {0}", line + 1) : "") + $":\n\n{text}", L("Laufzeitfehler"));
+                Ui.Error(L("Runtime error") + (line >= 0 ? LF(" at line {0}", line + 1) : "") + $":\n\n{text}", L("Runtime error"));
             CommandManager.InvalidateRequerySuggested();
         };
         _debug.Ended += text =>
@@ -340,7 +340,7 @@ public partial class MainWindow
             ClearPausedMarks();
             if (!string.IsNullOrEmpty(text)) Log(_debugOut, MessageLevel.Info, "*** " + text);
             Log(_debugOut, MessageLevel.Info, "*** Debug-Lauf beendet");
-            SetInfo(L("Debug-Lauf beendet"));
+            SetInfo(L("Debug run finished"));
             _debugTimer.Stop();
             CommandManager.InvalidateRequerySuggested();
         };
@@ -352,14 +352,14 @@ public partial class MainWindow
         catch (Exception ex)
         {
             Log(_debugOut, MessageLevel.Error, "Start fehlgeschlagen: " + ex.Message);
-            Ui.Error(L("Setup konnte nicht gestartet werden:\n") + ex.Message);
+            Ui.Error(L("Setup could not be started:\n") + ex.Message);
             return;
         }
         d.Editor.HoverText = off => HoverEvaluate(d, off);
         _debugTimer.Tick -= DebugTick;
         _debugTimer.Tick += DebugTick;
         _debugTimer.Start();
-        SetInfo(L("Läuft …"));
+        SetInfo(L("Running …"));
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -401,14 +401,14 @@ public partial class MainWindow
     private void EvaluateConstant()
     {
         if (_debug is not { IsConnected: true }) return;
-        var f = new FormDialog(L("Konstante auswerten"), L("Konstante mit geschweiften Klammern, z. B. {app} oder {reg:HKLM\\Software\\Firma,Wert|Standard}. Setup muss angehalten sein."));
-        var c = f.AddText(L("Konstante"), "{app}", required: true);
+        var f = new FormDialog(L("Evaluate Constant"), L("Constant with curly braces, e.g. {app} or {reg:HKLM\\Software\\Company,Value|Default}. Setup must be paused."));
+        var c = f.AddText(L("Constant"), "{app}", required: true);
         var result = f.AddReadOnly("Ergebnis", "", multiline: true);
         f.Validate = () =>
         {
             var (ok, text) = _debug.EvaluateConstant(c.Value);
-            result.Value = ok ? text : L("Fehler: ") + text;
-            Log(_debugOut, ok ? MessageLevel.Info : MessageLevel.Warning, $"{c.Value} = {(ok ? text : L("Fehler: ") + text)}");
+            result.Value = ok ? text : L("Error: ") + text;
+            Log(_debugOut, ok ? MessageLevel.Info : MessageLevel.Warning, $"{c.Value} = {(ok ? text : L("Error: ") + text)}");
             return "\u0000"; // Dialog offen lassen
         };
         f.ShowDialogKeepOpen();

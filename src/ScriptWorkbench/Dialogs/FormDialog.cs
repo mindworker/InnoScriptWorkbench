@@ -50,7 +50,7 @@ public class FormDialog : Window
         var bar = new Border { Style = (Style)FindResource("ButtonBar") };
         var barGrid = new DockPanel();
         OkButton = new Button { Content = L("OK"), IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };
-        CancelButton = new Button { Content = L("Abbrechen"), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
+        CancelButton = new Button { Content = L("Cancel"), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
         OkButton.Click += (_, _) => TryAccept();
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         right.Children.Add(OkButton); right.Children.Add(CancelButton);
@@ -148,7 +148,7 @@ public class FormDialog : Window
         bool required = false, Func<string?>? baseDir = null, Func<string, string>? transform = null)
     {
         var tb = new TextBox { Text = value ?? "" };
-        var btn = new Button { Content = "…", MinWidth = 30, Margin = new Thickness(4, 0, 0, 0), ToolTip = folder ? L("Ordner auswählen") : L("Datei auswählen") };
+        var btn = new Button { Content = "…", MinWidth = 30, Margin = new Thickness(4, 0, 0, 0), ToolTip = folder ? L("Select Folder") : L("Select File") };
         btn.Click += (_, _) =>
         {
             var dir = baseDir?.Invoke();
@@ -190,7 +190,7 @@ public class FormDialog : Window
             if (old?.Invoke() is { } m) return m;
             if (tb.Text.Length == 0 && !required) return null;
             if (!int.TryParse(tb.Text, out var n) || n < min || n > max)
-                return LF("„{0}“ muss eine Zahl zwischen {1} und {2} sein.", label, min, max);
+                return LF("“{0}” must be a number between {1} and {2}.", label, min, max);
             return null;
         };
         return f;
@@ -201,7 +201,7 @@ public class FormDialog : Window
 
     protected virtual void TryAccept()
     {
-        var missing = _fields.Where(f => f.Required && string.IsNullOrWhiteSpace(f.Value)).Select(f => LF("Bitte einen Wert für „{0}“ eingeben.", f.Label)).ToList();
+        var missing = _fields.Where(f => f.Required && string.IsNullOrWhiteSpace(f.Value)).Select(f => LF("Please enter a value for “{0}”.", f.Label)).ToList();
         if (missing.Count > 0) { Ui.Warn(string.Join("\n", missing), Title); return; }
         if (Validate?.Invoke() is { } msg) { if (msg != "\0") Ui.Warn(msg, Title); return; }
         DialogResult = true;
@@ -211,7 +211,7 @@ public class FormDialog : Window
     public void ShowDialogKeepOpen(string okText = "Auswerten")
     {
         OkButton.Content = okText;
-        CancelButton.Content = L("Schließen");
+        CancelButton.Content = L("Close");
         ShowDialog();
     }
 

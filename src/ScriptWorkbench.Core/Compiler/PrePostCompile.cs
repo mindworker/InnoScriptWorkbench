@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using ScriptWorkbench.Core.Localization;
 using ScriptWorkbench.Core.Model;
 
 namespace ScriptWorkbench.Core.Compiler;
@@ -25,13 +26,13 @@ public static class PrePostCompile
     {
         var list = steps.ToList();
         if (list.Count == 0) return true;
-        log(new CompilerMessage(DateTime.Now, MessageLevel.Info, LF("{0}: Verarbeitung gestartet.", label)));
+        log(new CompilerMessage(DateTime.Now, MessageLevel.Info, LF("{0}: processing started.", label)));
         foreach (var s in list)
         {
             ct.ThrowIfCancellationRequested();
             var file = Environment.ExpandEnvironmentVariables(s.Name);
             if (!Path.IsPathRooted(file) && File.Exists(Path.Combine(scriptDir, file))) file = Path.Combine(scriptDir, file);
-            log(new CompilerMessage(DateTime.Now, MessageLevel.Info, $"Läuft: {s.Name} {s.Parameters}".TrimEnd()));
+            log(new CompilerMessage(DateTime.Now, MessageLevel.Info, $"{Loc.L("Running: ")}{s.Name} {s.Parameters}".TrimEnd()));
             var psi = s.CmdPrompt
                 ? new ProcessStartInfo("cmd.exe", $"/c \"\"{file}\" {s.Parameters}\"")
                 : new ProcessStartInfo(file, s.Parameters);
@@ -58,17 +59,17 @@ public static class PrePostCompile
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log(new CompilerMessage(DateTime.Now, MessageLevel.Error, LF("Fehler beim Ausführen von \"{0}\": {1}", s.Name, ex.Message)));
+                log(new CompilerMessage(DateTime.Now, MessageLevel.Error, LF("Error running \"{0}\": {1}", s.Name, ex.Message)));
                 if (s.AbortOnError) return false;
                 continue;
             }
             if (exit != 0)
             {
-                log(new CompilerMessage(DateTime.Now, s.AbortOnError ? MessageLevel.Error : MessageLevel.Warning, LF("\"{0}\" endete mit Exit-Code {1}.", s.Name, exit)));
+                log(new CompilerMessage(DateTime.Now, s.AbortOnError ? MessageLevel.Error : MessageLevel.Warning, LF("\"{0}\" ended with exit code {1}.", s.Name, exit)));
                 if (s.AbortOnError) return false;
             }
         }
-        log(new CompilerMessage(DateTime.Now, MessageLevel.Info, LF("{0}: Verarbeitung abgeschlossen.", label)));
+        log(new CompilerMessage(DateTime.Now, MessageLevel.Info, LF("{0}: processing finished.", label)));
         return true;
     }
 }

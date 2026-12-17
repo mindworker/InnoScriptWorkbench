@@ -106,22 +106,22 @@ public static class CompletionProvider
         // Konstante nach "{"
         if (ws > line.Offset && doc.GetCharAt(ws - 1) == '{')
         {
-            items.AddRange(schema.Constants.Select(c => new CompletionItem(c, "Konstante", c + "}")));
-            items.AddRange(new[] { "cm:", "code:", "drive:", "ini:", "param:", "reg:", "#" }.Select(c => new CompletionItem(c, "Konstante")));
+            items.AddRange(schema.Constants.Select(c => new CompletionItem(c, "Constant", c + "}")));
+            items.AddRange(new[] { "cm:", "code:", "drive:", "ini:", "param:", "reg:", "#" }.Select(c => new CompletionItem(c, "Constant")));
             return (items, ws);
         }
         if (before.TrimStart().StartsWith('[') && !before.Contains(']'))
         {
             int b = line.Offset + before.IndexOf('[') + 1;
-            items.AddRange(InnoSchema.AllSectionNames.Select(n => new CompletionItem(n, "Abschnitt", n + "]")));
+            items.AddRange(InnoSchema.AllSectionNames.Select(n => new CompletionItem(n, "Section", n + "]")));
             return (items, b);
         }
         if (sec == null || sec == "#header" || LineStateCache.IsCode(sec)) return (items, ws);
         if (sec.Equals("Setup", StringComparison.OrdinalIgnoreCase))
         {
             int eq = before.IndexOf('=');
-            if (eq < 0) items.AddRange(schema.Directives.Values.Where(d => !d.Obsolete).Select(d => new CompletionItem(d.Name, "Direktive", d.Name + "=")));
-            else if (schema.Directive(before[..eq].Trim()) is { } d) items.AddRange(d.Values.Select(v => new CompletionItem(v, L("Wert"))));
+            if (eq < 0) items.AddRange(schema.Directives.Values.Where(d => !d.Obsolete).Select(d => new CompletionItem(d.Name, "Directive", d.Name + "=")));
+            else if (schema.Directive(before[..eq].Trim()) is { } d) items.AddRange(d.Values.Select(v => new CompletionItem(v, L("Value"))));
             return (items, ws);
         }
         if (sec.Equals("LangOptions", StringComparison.OrdinalIgnoreCase))
@@ -131,7 +131,7 @@ public static class CompletionProvider
         }
         if (sec.Equals("Messages", StringComparison.OrdinalIgnoreCase))
         {
-            if (!before.Contains('=')) items.AddRange(schema.Messages.Select(m => new CompletionItem(m.Id, "Meldung", m.Id + "=")));
+            if (!before.Contains('=')) items.AddRange(schema.Messages.Select(m => new CompletionItem(m.Id, "Message", m.Id + "=")));
             return (items, ws);
         }
         if (schema.Section(sec) is { } si)
@@ -141,14 +141,14 @@ public static class CompletionProvider
             var seg = before[(lastSemi + 1)..];
             int colon = seg.IndexOf(':');
             if (colon < 0)
-                items.AddRange(si.Params.Select(p => new CompletionItem(p.Name, p.Required ? "Parameter (Pflicht)" : "Parameter", p.Name + ": ")));
+                items.AddRange(si.Params.Select(p => new CompletionItem(p.Name, p.Required ? "Parameter (Pflicht)" : "Parameters", p.Name + ": ")));
             else
             {
                 var pname = seg[..colon].Trim();
                 if (si.Param(pname) is { } pi)
                 {
                     if (pi.Name.Equals("Flags", StringComparison.OrdinalIgnoreCase)) items.AddRange(pi.Flags.Select(f => new CompletionItem(f, "Flag")));
-                    else items.AddRange(pi.Values.Select(v => new CompletionItem(v, L("Wert"))));
+                    else items.AddRange(pi.Values.Select(v => new CompletionItem(v, L("Value"))));
                 }
             }
         }

@@ -16,12 +16,12 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
 {
     public static readonly (string Id, string Title)[] Categories =
     [
-        ("applicationdetails", "Applikations-Details"), ("versioninformation", "Versions-Information"),
-        ("applicationdirectory", L("Applikations-Ordner")), ("startmenufolder", L("Startmenü-Ordner")),
-        ("installationpages", "Installations-Seiten"), ("userinformation", "Benutzer-Information"),
-        ("appearance", "Erscheinungsbild"), ("uninstallation", "Deinstallation"), ("applicationsinuse", "Laufende Anwendungen"),
-        ("systemrequirements", "Systemanforderungen"), ("security", L("Sicherheit und Signatur")), ("compilersettings", "Compiler-Einstellungen"),
-        ("compression", "Kompression"), ("diskspanning", L("Disk-Stückelung")), ("obsolete", L("Überholte Direktiven")),
+        ("applicationdetails", "Application Details"), ("versioninformation", "Version Information"),
+        ("applicationdirectory", L("Application Folder")), ("startmenufolder", L("Start Menu Folder")),
+        ("installationpages", "Installation Pages"), ("userinformation", "User Information"),
+        ("appearance", "Appearance"), ("uninstallation", "Uninstall"), ("applicationsinuse", "Running Applications"),
+        ("systemrequirements", "System Requirements"), ("security", L("Security and Signing")), ("compilersettings", "Compiler Settings"),
+        ("compression", "Compression"), ("diskspanning", L("Disk Spanning")), ("obsolete", L("Obsolete Directives")),
     ];
 
     public static Action? ConfigureSignTools { get; set; }
@@ -92,8 +92,8 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
         var cat = schema.SetupCategories.FirstOrDefault(c => c.Id == category);
         var g = StartPage(CategoryTitle(category),
             category == "obsolete"
-                ? L("Diese Direktiven werden von Inno Setup 7 nicht mehr unterstützt. Werte hier entfernen oder durch die neuen Direktiven ersetzen.")
-                : L("Ein leeres Feld entfernt die Direktive aus dem Skript; dann gilt der Standardwert von Inno Setup. F1 öffnet die Hilfe zum Feld."),
+                ? L("These directives are no longer supported by Inno Setup 7. Remove the values here or replace them with the new directives.")
+                : L("An empty field removes the directive from the script; the Inno Setup default then applies. F1 opens the help for the field."),
             out _);
         if (cat == null) return;
         foreach (var name in cat.Directives.OrderBy(n => n))
@@ -107,7 +107,7 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
 
     private void BuildLangPage()
     {
-        var g = StartPage("Sprachoptionen", L("Einstellungen in [LangOptions]. Gelten für alle Sprachen, sofern kein Präfix wie „german.“ verwendet wird."), out _);
+        var g = StartPage("Language Options", L("Settings in [LangOptions]. They apply to all languages unless a prefix such as “german.” is used."), out _);
         foreach (var name in InnoSchema.Instance.LangOptions)
         {
             var kind = name.EndsWith("Size") || name.EndsWith("ID") || name.EndsWith("CodePage") || name.Contains("Scale") ? "int" : name == "RightToLeft" ? "bool" : "text";
@@ -133,7 +133,7 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
         Action<string> set;
         if (d.Name is "MinVersion" or "OnlyBelowVersion")
         {
-            var std = "(" + L("Standard") + ")";
+            var std = "(" + L("Default") + ")";
             var cb = WindowsVersions.CreateCombo("", std);
             cb.Margin = new Thickness(0, 3, 0, 3);
             set = v => cb.Text = v.Length == 0 ? std : WindowsVersions.Format(v);
@@ -151,7 +151,7 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
             bool isBool = d.IsPureBool;
             var cb = new ComboBox { IsEditable = !isBool, Margin = new Thickness(0, 3, 0, 3) };
             var defText = d.Default.Trim('(', ')') is "blank" or "" ? "" : d.Default;
-            var std = "(" + L("Standard") + (defText.Length > 0 ? ": " + defText : "") + ")";
+            var std = "(" + L("Default") + (defText.Length > 0 ? ": " + defText : "") + ")";
             cb.Items.Add(std);
             foreach (var v in isBool ? ["ja", "nein"] : d.Values) cb.Items.Add(v);
             set = v =>
@@ -185,7 +185,7 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
         var extra = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 0, 0) };
         if ((d.Kind is "file" or "dir") && control is TextBox ptb)
         {
-            var b = SmallButton("…", d.Kind == "dir" ? "Ordner auswählen" : "Datei auswählen");
+            var b = SmallButton("…", d.Kind == "dir" ? "Select Folder" : "Select File");
             b.Click += (_, _) =>
             {
                 var p = d.Kind == "dir" ? Ui.PickFolder(_doc.SourceDirectory) : Ui.PickFile(initialDir: _doc.SourceDirectory);
@@ -197,10 +197,10 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
         }
         if (d.Name.Equals("AppId", StringComparison.OrdinalIgnoreCase) && control is TextBox idTb)
         {
-            var b = SmallButton(L("GUID erzeugen"), "Neue AppId erzeugen");
+            var b = SmallButton(L("Generate GUID"), "Generate new AppId");
             b.Click += (_, _) =>
             {
-                if (idTb.Text.Trim().Length > 0 && !Ui.Ask(L("Es ist bereits eine AppId gesetzt. Eine neue AppId lässt Setup die Anwendung als andere Anwendung behandeln.\n\nTrotzdem ersetzen?"))) return;
+                if (idTb.Text.Trim().Length > 0 && !Ui.Ask(L("An AppId is already set. A new AppId makes Setup treat the application as a different application.\n\nReplace anyway?"))) return;
                 idTb.Text = HelperGenerators.NewGuidAppId();
                 Commit("AppId", idTb.Text);
             };
@@ -208,11 +208,11 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
         }
         if (d.Name.Equals("SignTool", StringComparison.OrdinalIgnoreCase) && ConfigureSignTools != null)
         {
-            var b = SmallButton(L("Sign-Tools …"), "Sign-Tools konfigurieren");
+            var b = SmallButton(L("Sign Tools …"), "Configure Sign Tools");
             b.Click += (_, _) => ConfigureSignTools();
             extra.Children.Add(b);
         }
-        var help = SmallButton("?", L("Hilfe zu ") + d.Name);
+        var help = SmallButton("?", L("Help on ") + d.Name);
         help.Click += (_, _) => HelpService.ShowTopic(d.Topic);
         extra.Children.Add(help);
         Grid.SetRow(extra, r); Grid.SetColumn(extra, 2);

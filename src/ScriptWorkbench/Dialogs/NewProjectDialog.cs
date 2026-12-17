@@ -14,7 +14,7 @@ public sealed class NewProjectDialog : Window
     private readonly ListBox _kinds = new();
     private readonly ListBox _templates = new();
     private readonly ListBox _recent = new();
-    private readonly CheckBox _wizard = new() { Content = L("Mit dem Skript-Assistenten erstellen"), IsChecked = true };
+    private readonly CheckBox _wizard = new() { Content = L("Create with the script wizard"), IsChecked = true };
     private readonly TextBlock _desc = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
 
     public NewProjectChoice Choice { get; private set; }
@@ -24,15 +24,15 @@ public sealed class NewProjectDialog : Window
     public NewProjectDialog()
     {
         Ui.ApplyDialogStyle(this);
-        Title = L("Neues Setup-Projekt");
+        Title = L("New Setup Project");
         Width = 640; Height = 440; ResizeMode = ResizeMode.NoResize;
         var S = AppState.Settings;
 
         var root = new DockPanel();
         var band = new Border { Style = (Style)FindResource("DialogBand") };
         var bs = new StackPanel();
-        bs.Children.Add(new TextBlock { Text = L("Neues Setup-Projekt"), Style = (Style)FindResource("DialogBandTitle") });
-        bs.Children.Add(new TextBlock { Text = L("Womit soll das neue Skript beginnen?"), Style = (Style)FindResource("DialogBandText") });
+        bs.Children.Add(new TextBlock { Text = L("New Setup Project"), Style = (Style)FindResource("DialogBandTitle") });
+        bs.Children.Add(new TextBlock { Text = L("What should the new script start with?"), Style = (Style)FindResource("DialogBandText") });
         band.Child = bs;
         DockPanel.SetDock(band, Dock.Top);
         root.Children.Add(band);
@@ -40,11 +40,11 @@ public sealed class NewProjectDialog : Window
         var bar = new Border { Style = (Style)FindResource("ButtonBar") };
         var bd = new DockPanel();
         var opts = new StackPanel();
-        var dontShow = new CheckBox { Content = L("Diesen Dialog beim Start nicht anzeigen"), IsChecked = !S.ShowNewProjectDialog };
-        var openLast = new CheckBox { Content = L("Beim Start stattdessen das zuletzt geöffnete Skript öffnen"), IsChecked = S.Startup == StartupAction.OpenLastScript };
+        var dontShow = new CheckBox { Content = L("Do not show this dialog at startup"), IsChecked = !S.ShowNewProjectDialog };
+        var openLast = new CheckBox { Content = L("Open the last opened script at startup instead"), IsChecked = S.Startup == StartupAction.OpenLastScript };
         opts.Children.Add(dontShow); opts.Children.Add(openLast);
-        var ok = new Button { Content = L("Erstellen"), IsDefault = true, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom };
-        var cancel = new Button { Content = L("Abbrechen"), IsCancel = true, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom };
+        var ok = new Button { Content = L("Create"), IsDefault = true, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom };
+        var cancel = new Button { Content = L("Cancel"), IsCancel = true, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom };
         var right = new StackPanel { Orientation = Orientation.Horizontal };
         right.Children.Add(ok); right.Children.Add(cancel);
         DockPanel.SetDock(right, Dock.Right);
@@ -57,7 +57,7 @@ public sealed class NewProjectDialog : Window
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(190) });
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _kinds.BorderBrush = (Brush)FindResource("LineBrush");
-        foreach (var (text, glyph) in new[] { ("Leeres Skript", Glyphs.New), ("Einfaches Skript", Glyphs.Wizard), ("Vorlagen", Glyphs.Folder), ("Zuletzt geöffnet", Glyphs.Open) })
+        foreach (var (text, glyph) in new[] { ("Empty script", Glyphs.New), ("Simple script", Glyphs.Wizard), ("Templates", Glyphs.Folder), ("Recently opened", Glyphs.Open) })
         {
             var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 6, 4, 6) };
             sp.Children.Add(Glyphs.Icon(glyph, 18));
@@ -85,7 +85,7 @@ public sealed class NewProjectDialog : Window
                 _templates.Items.Add(new ListBoxItem { Content = Path.GetFileNameWithoutExtension(f), Tag = f, ToolTip = f });
         if (AppState.Installation is { } inst && Directory.Exists(inst.ExamplesDirectory))
             foreach (var f in Directory.GetFiles(inst.ExamplesDirectory, "*.iss"))
-                _templates.Items.Add(new ListBoxItem { Content = L("Beispiel: ") + Path.GetFileNameWithoutExtension(f), Tag = f, ToolTip = f });
+                _templates.Items.Add(new ListBoxItem { Content = L("Example: ") + Path.GetFileNameWithoutExtension(f), Tag = f, ToolTip = f });
 
         foreach (var f in S.RecentFiles.Where(File.Exists))
             _recent.Items.Add(new ListBoxItem { Content = Path.GetFileName(f), Tag = f, ToolTip = f });
@@ -109,8 +109,8 @@ public sealed class NewProjectDialog : Window
         _desc.Text = Choice switch
         {
             NewProjectChoice.Empty => "Ein leeres Skript ohne Abschnitte.",
-            NewProjectChoice.Simple => L("Ein Grundgerüst mit [Setup], [Languages], [Files], [Icons] und [Run]. Der Assistent fragt die Angaben Schritt für Schritt ab."),
-            NewProjectChoice.Recent => _recent.Items.Count == 0 ? L("Noch keine Skripte geöffnet.") : L("Ein zuletzt bearbeitetes Skript wieder öffnen."),
+            NewProjectChoice.Simple => L("A basic skeleton with [Setup], [Languages], [Files], [Icons] and [Run]. The wizard asks for the details step by step."),
+            NewProjectChoice.Recent => _recent.Items.Count == 0 ? L("No scripts opened yet.") : L("Reopen a recently edited script."),
             _ => "Ein vorhandenes Skript als Ausgangspunkt. Eigene Vorlagen-Ordner lassen sich in den Optionen angeben; die Beispiele von Inno Setup stehen immer zur Wahl.",
         };
         _wizard.Visibility = Choice == NewProjectChoice.Simple ? Visibility.Visible : Visibility.Collapsed;
@@ -124,12 +124,12 @@ public sealed class NewProjectDialog : Window
     {
         if (Choice == NewProjectChoice.Recent)
         {
-            if (_recent.SelectedItem is not ListBoxItem { Tag: string r }) { Ui.Info(L("Bitte ein Skript auswählen.")); return; }
+            if (_recent.SelectedItem is not ListBoxItem { Tag: string r }) { Ui.Info(L("Please select a script.")); return; }
             TemplatePath = r;
         }
         if (Choice == NewProjectChoice.Template)
         {
-            if (_templates.SelectedItem is not ListBoxItem { Tag: string p }) { Ui.Info(L("Bitte eine Vorlage auswählen.")); return; }
+            if (_templates.SelectedItem is not ListBoxItem { Tag: string p }) { Ui.Info(L("Please select a template.")); return; }
             TemplatePath = p;
         }
         DialogResult = true;

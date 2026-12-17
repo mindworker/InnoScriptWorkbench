@@ -87,9 +87,9 @@ public partial class MainWindow : Window
     {
         RestoreLayout();
         if (AppState.Installation == null)
-            Log(_compilerOut, MessageLevel.Warning, L("Inno Setup wurde nicht gefunden. Bitte unter Werkzeuge ▸ Optionen ▸ Compiler das Verzeichnis angeben."));
+            Log(_compilerOut, MessageLevel.Warning, L("Inno Setup was not found. Please specify the directory under Tools ▸ Options ▸ Compiler."));
         else
-            Log(_compilerOut, MessageLevel.Info, LF("Inno Setup {0} gefunden: {1}", AppState.Installation.Version, AppState.Installation.Directory));
+            Log(_compilerOut, MessageLevel.Info, LF("Inno Setup {0} found: {1}", AppState.Installation.Version, AppState.Installation.Directory));
         if (files.Length > 0) { OpenFiles(files); return; }
         switch (S.Startup)
         {
@@ -168,7 +168,7 @@ public partial class MainWindow : Window
     {
         if (_debug != null && _debug.IsRunning)
         {
-            if (!Ui.Ask(L("Ein Debug-Lauf ist aktiv. Setup beenden und das Programm schließen?"))) { e.Cancel = true; return; }
+            if (!Ui.Ask(L("A debug run is active. Exit Setup and close the program?"))) { e.Cancel = true; return; }
             _debug.Terminate();
         }
         foreach (var d in Documents.ToList())
@@ -266,7 +266,7 @@ public partial class MainWindow : Window
     {
         if (!d.IsDirty) return true;
         Activate(d);
-        var r = Ui.AskCancel(LF("Änderungen an „{0}“ speichern?", d.DisplayName));
+        var r = Ui.AskCancel(LF("Save changes to “{0}”?", d.DisplayName));
         if (r == MessageBoxResult.Cancel) return false;
         if (r == MessageBoxResult.Yes) return Save(d);
         return true;
@@ -297,7 +297,7 @@ public partial class MainWindow : Window
                 S.AddRecent(full);
                 d.ShowView(S.StartupSection is { Length: > 0 } sv ? sv : "Script");
             }
-            catch (Exception ex) { Ui.Error(LF("„{0}“ konnte nicht geöffnet werden:\n{1}", f, ex.Message)); }
+            catch (Exception ex) { Ui.Error(LF("“{0}” could not be opened:\n{1}", f, ex.Message)); }
         }
         RebuildRecentMenu();
     }
@@ -309,7 +309,7 @@ public partial class MainWindow : Window
             expanded = Path.Combine(AppState.Installation.Directory, include[9..]);
         var path = Path.IsPathRooted(expanded) ? expanded : Path.Combine(from.Directory ?? Environment.CurrentDirectory, expanded);
         if (File.Exists(path)) OpenFiles([path]);
-        else Ui.Warn(LF("Die Include-Datei wurde nicht gefunden:\n{0}", path));
+        else Ui.Warn(LF("The include file was not found:\n{0}", path));
     }
 
     public void NewScript(string text = "")
@@ -331,7 +331,7 @@ public partial class MainWindow : Window
     {
         if (d.FilePath == null) return SaveAs(d);
         try { d.Save(); S.AddRecent(d.FilePath!); UpdateDocTitle(d); return true; }
-        catch (Exception ex) { Ui.Error(L("Speichern fehlgeschlagen:\n") + ex.Message); return false; }
+        catch (Exception ex) { Ui.Error(L("Save failed:\n") + ex.Message); return false; }
     }
 
     public bool SaveAs(ScriptDocument d)
@@ -348,7 +348,7 @@ public partial class MainWindow : Window
             RebuildRecentMenu();
             return true;
         }
-        catch (Exception ex) { Ui.Error(L("Speichern fehlgeschlagen:\n") + ex.Message); return false; }
+        catch (Exception ex) { Ui.Error(L("Save failed:\n") + ex.Message); return false; }
     }
 
     // --- Statusleiste
@@ -356,8 +356,8 @@ public partial class MainWindow : Window
     {
         UpdateCaretStatus();
         if (_active == null) { StModified.Text = ""; StReadOnly.Text = ""; StEncoding.Text = ""; return; }
-        StModified.Text = _active.IsDirty ? L("Geändert") : "";
-        StReadOnly.Text = _active.ReadOnly ? L("Nur Lesen") : "";
+        StModified.Text = _active.IsDirty ? L("Modified") : "";
+        StReadOnly.Text = _active.ReadOnly ? L("Read-only") : "";
         var enc = _active.LoadedEncoding;
         StEncoding.Text = enc == null ? (S.SaveEncoding == Core.IO.SaveEncoding.Utf8 ? "UTF-8" : "Auto (ANSI/UTF-8)")
             : enc.CodePage == 65001 ? "UTF-8" : enc.CodePage == 1200 ? "UTF-16" : enc.WebName.ToUpperInvariant();
@@ -367,8 +367,8 @@ public partial class MainWindow : Window
     {
         if (_active == null) { StPos.Text = ""; return; }
         var c = _active.Editor.TextArea.Caret;
-        StPos.Text = LF("Z {0}, Sp {1}", c.Line, c.Column);
-        StInsert.Text = _active.Editor.TextArea.OverstrikeMode ? L("Überschreiben") : L("Einfügen");
+        StPos.Text = LF("Ln {0}, Col {1}", c.Line, c.Column);
+        StInsert.Text = _active.Editor.TextArea.OverstrikeMode ? L("Overwrite") : L("Insert");
     }
 
     private void SetInfo(string text) => StInfo.Text = text;
@@ -384,15 +384,15 @@ public partial class MainWindow : Window
         f.SetValue(TextBlock.FontFamilyProperty, new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"));
         iconCol.CellTemplate = new DataTemplate { VisualTree = f };
         gv.Columns.Add(iconCol);
-        gv.Columns.Add(new GridViewColumn { Header = L("Zeit"), Width = 70, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(OutputItem.Time)) });
-        gv.Columns.Add(new GridViewColumn { Header = L("Meldung"), Width = 1200, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(OutputItem.Text)) });
+        gv.Columns.Add(new GridViewColumn { Header = L("Time"), Width = 70, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(OutputItem.Time)) });
+        gv.Columns.Add(new GridViewColumn { Header = L("Message"), Width = 1200, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(OutputItem.Text)) });
         lv.View = gv;
         lv.ItemsSource = items;
         lv.MouseDoubleClick += (_, _) => { if (lv.SelectedItem is OutputItem it) JumpTo(it); };
         var cm = new ContextMenu();
-        var copy = new MenuItem { Header = L("Kopieren") };
+        var copy = new MenuItem { Header = L("Copy") };
         copy.Click += (_, _) => { try { Clipboard.SetText(string.Join("\r\n", lv.SelectedItems.OfType<OutputItem>().Select(i => $"{i.Time}\t{i.Text}"))); } catch { } };
-        var clear = new MenuItem { Header = L("Leeren") };
+        var clear = new MenuItem { Header = L("Clear") };
         clear.Click += (_, _) => items.Clear();
         cm.Items.Add(copy); cm.Items.Add(clear);
         lv.ContextMenu = cm;
@@ -447,7 +447,7 @@ public partial class MainWindow : Window
     {
         SectionsTree.Items.Clear();
         _sectionNodes.Clear();
-        var script = Node(L("Skript"), Glyphs.Script, "Script");
+        var script = Node(L("Script"), Glyphs.Script, "Script");
         SectionsTree.Items.Add(script);
         _sectionNodes["Script"] = script;
         foreach (var s in SectionColumns.TreeOrder)
@@ -497,13 +497,13 @@ public partial class MainWindow : Window
 
     private void ApplyPaneTitles()
     {
-        PaneSections.Title = L("Sektionen");
-        PaneStructure.Title = L("Struktur");
-        PaneProject.Title = L("Projekt-Manager");
-        PaneCompilerOut.Title = L("Compiler-Ausgabe");
-        PaneDebugOut.Title = L("Debugger-Ausgabe");
-        if (CompilerOut.View is GridView g1 && g1.Columns.Count >= 3) { g1.Columns[1].Header = L("Zeit"); g1.Columns[2].Header = L("Meldung"); }
-        if (DebugOut.View is GridView g2 && g2.Columns.Count >= 3) { g2.Columns[1].Header = L("Zeit"); g2.Columns[2].Header = L("Meldung"); }
+        PaneSections.Title = L("Sections");
+        PaneStructure.Title = L("Outline");
+        PaneProject.Title = L("Project Manager");
+        PaneCompilerOut.Title = L("Compiler Output");
+        PaneDebugOut.Title = L("Debugger Output");
+        if (CompilerOut.View is GridView g1 && g1.Columns.Count >= 3) { g1.Columns[1].Header = L("Time"); g1.Columns[2].Header = L("Message"); }
+        if (DebugOut.View is GridView g2 && g2.Columns.Count >= 3) { g2.Columns[1].Header = L("Time"); g2.Columns[2].Header = L("Message"); }
     }
 
     /// <summary>Wechselt die Sprache der Oberfläche sofort und speichert die Wahl.</summary>
@@ -609,9 +609,9 @@ public partial class MainWindow : Window
     public void ShowSearchResults(string search, List<(int Line, string Text)> hits)
     {
         ShowPane(PaneCompilerOut);
-        Log(_compilerOut, MessageLevel.Info, LF("Suche nach „{0}“: {1} Fundstelle(n)", search, hits.Count));
+        Log(_compilerOut, MessageLevel.Info, LF("Search for “{0}”: {1} match(es)", search, hits.Count));
         foreach (var (line, text) in hits.Take(1000))
-            Log(_compilerOut, MessageLevel.Info, "  " + LF("Zeile {0}: {1}", line, text), _active?.FilePath, line);
+            Log(_compilerOut, MessageLevel.Info, "  " + LF("Line {0}: {1}", line, text), _active?.FilePath, line);
     }
 
     // --- Fensternachrichten (Debugger)

@@ -61,8 +61,8 @@ public sealed class SectionRow
     private static string FileType(string? s)
     {
         if (string.IsNullOrEmpty(s)) return "";
-        if (s.Contains('*') || s.Contains('?')) return "Platzhalter";
-        try { var ext = Path.GetExtension(s); return ext.Length > 0 ? ext.TrimStart('.').ToUpperInvariant() : L("Datei"); } catch { return ""; }
+        if (s.Contains('*') || s.Contains('?')) return "Wildcard";
+        try { var ext = Path.GetExtension(s); return ext.Length > 0 ? ext.TrimStart('.').ToUpperInvariant() : L("File"); } catch { return ""; }
     }
 
     public Brush Foreground => IsSpecial ? (Line.Kind == LineKind.Preprocessor ? Brushes.Olive : Brushes.SeaGreen) : Brushes.Black;
@@ -103,8 +103,8 @@ public sealed class SectionView : DockPanel, IScriptView
         DockPanel.SetDock(header, Dock.Top);
         Children.Add(header);
 
-        _empty.Text = L("Der Abschnitt hat noch keine Einträge. Mit „Neues Element“ (Einfg) einen anlegen") +
-                      (section.Equals("Files", StringComparison.OrdinalIgnoreCase) ? L(" oder Dateien hierher ziehen.") : ".");
+        _empty.Text = L("The section has no entries yet. Create one with “New Item” (Ins)") +
+                      (section.Equals("Files", StringComparison.OrdinalIgnoreCase) ? L(" or drag files here.") : ".");
         _empty.Foreground = (Brush)Application.Current.FindResource("MutedTextBrush");
         _empty.Margin = new Thickness(14, 10, 14, 0);
         DockPanel.SetDock(_empty, Dock.Top);
@@ -171,7 +171,7 @@ public sealed class SectionView : DockPanel, IScriptView
     public void CustomizeColumns()
     {
         var items = _grid.Columns.OrderBy(c => c.DisplayIndex).Select(c => new CheckItem((string)c.Header, c.Visibility == Visibility.Visible, tag: c)).ToList();
-        var dlg = new ChecklistDialog(L("Ansicht anpassen"), L("Spalten auswählen, die in dieser Ansicht angezeigt werden. Die Auswahl gilt für diesen Abschnitt in allen Skripten."), items, 1);
+        var dlg = new ChecklistDialog(L("Customize View"), L("Select the columns to display in this view. The selection applies to this section in all scripts."), items, 1);
         if (!dlg.ShowDialog()) return;
         foreach (var it in items) ((DataGridColumn)it.Tag!).Visibility = it.IsChecked ? Visibility.Visible : Visibility.Collapsed;
         SaveColumns();
@@ -232,31 +232,31 @@ public sealed class SectionView : DockPanel, IScriptView
 
     private void BuildToolbar()
     {
-        Tb(Glyphs.Add, "Neues Element", NewItem, true);
-        Tb(Glyphs.Properties, "Eigenschaften", EditSelected);
-        Tb(Glyphs.Delete, "Element löschen", DeleteSelected);
+        Tb(Glyphs.Add, "New Item", NewItem, true);
+        Tb(Glyphs.Properties, "Properties", EditSelected);
+        Tb(Glyphs.Delete, "Delete Item", DeleteSelected);
         _toolbar.Items.Add(new Separator());
-        Tb(Glyphs.Cut, "Ausschneiden", Cut);
-        Tb(Glyphs.Copy, "Kopieren", Copy);
-        Tb(Glyphs.Paste, "Einfügen", Paste);
+        Tb(Glyphs.Cut, "Cut", Cut);
+        Tb(Glyphs.Copy, "Copy", Copy);
+        Tb(Glyphs.Paste, "Insert", Paste);
         _toolbar.Items.Add(new Separator());
-        Tb(Glyphs.Up, "Nach oben", () => Move(-1));
-        Tb(Glyphs.Down, "Nach unten", () => Move(1));
+        Tb(Glyphs.Up, "Move Up", () => Move(-1));
+        Tb(Glyphs.Down, "Move Down", () => Move(1));
         _toolbar.Items.Add(new Separator());
         if (Key.Equals("Files", StringComparison.OrdinalIgnoreCase))
         {
-            Tb(Glyphs.File, "Dateien hinzufügen …", AddFiles, true);
-            Tb(Glyphs.Folder, "Ordner hinzufügen …", () => AddFolder(null), true);
-            Tb(Glyphs.Check, "Vorhandene Dateien prüfen", VerifyFiles);
+            Tb(Glyphs.File, "Add Files …", AddFiles, true);
+            Tb(Glyphs.Folder, "Add Folder …", () => AddFolder(null), true);
+            Tb(Glyphs.Check, "Check Existing Files", VerifyFiles);
             _toolbar.Items.Add(new Separator());
         }
-        if (Key.Equals("Languages", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Language, "Standard-Sprachen hinzufügen …", AddStandardLanguages, true); _toolbar.Items.Add(new Separator()); }
-        if (Key.Equals("Registry", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Import, "Registry-Datei importieren …", () => ImportReg(null), true); _toolbar.Items.Add(new Separator()); }
-        if (Key.Equals("INI", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Import, "INI-Datei importieren …", ImportIni, true); _toolbar.Items.Add(new Separator()); }
-        if (Key.Equals("Messages", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Import, "Meldungsdatei importieren …", ImportMessages, true); _toolbar.Items.Add(new Separator()); }
-        Tb(Glyphs.Script, "Im Skript anzeigen", ShowInScript);
-        Tb(Glyphs.Columns, "Ansicht anpassen …", CustomizeColumns);
-        Tb(Glyphs.Help, "Hilfe zu diesem Abschnitt", () => HelpService.ShowTopic(HelpService.TopicFor(Key, Key)));
+        if (Key.Equals("Languages", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Language, "Add Default Languages …", AddStandardLanguages, true); _toolbar.Items.Add(new Separator()); }
+        if (Key.Equals("Registry", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Import, "Import Registry File …", () => ImportReg(null), true); _toolbar.Items.Add(new Separator()); }
+        if (Key.Equals("INI", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Import, "Import INI File …", ImportIni, true); _toolbar.Items.Add(new Separator()); }
+        if (Key.Equals("Messages", StringComparison.OrdinalIgnoreCase)) { Tb(Glyphs.Import, "Import Messages File …", ImportMessages, true); _toolbar.Items.Add(new Separator()); }
+        Tb(Glyphs.Script, "Show in Script", ShowInScript);
+        Tb(Glyphs.Columns, "Customize View …", CustomizeColumns);
+        Tb(Glyphs.Help, "Help on This Section", () => HelpService.ShowTopic(HelpService.TopicFor(Key, Key)));
     }
 
     private ContextMenu BuildContextMenu()
@@ -264,29 +264,29 @@ public sealed class SectionView : DockPanel, IScriptView
         var cm = new ContextMenu();
         MenuItem Mi(string header, string? gesture, Action a, string? glyph = null)
         {
-            var mi = new MenuItem { Header = L(header), InputGestureText = gesture is "Entf" ? AppCommand.DisplayGesture("Delete") : gesture is "Strg+V" ? AppCommand.DisplayGesture("Ctrl+V") : gesture is "Strg+C" ? AppCommand.DisplayGesture("Ctrl+C") : gesture is "Strg+X" ? AppCommand.DisplayGesture("Ctrl+X") : gesture is "Einfg" ? AppCommand.DisplayGesture("Insert") : gesture ?? "" };
+            var mi = new MenuItem { Header = L(header), InputGestureText = gesture is "Del" ? AppCommand.DisplayGesture("Delete") : gesture is "Strg+V" ? AppCommand.DisplayGesture("Ctrl+V") : gesture is "Strg+C" ? AppCommand.DisplayGesture("Ctrl+C") : gesture is "Strg+X" ? AppCommand.DisplayGesture("Ctrl+X") : gesture is "Ins" ? AppCommand.DisplayGesture("Insert") : gesture ?? "" };
             if (glyph != null) mi.Icon = Glyphs.Icon(glyph, 14);
             mi.Click += (_, _) => a();
             cm.Items.Add(mi);
             return mi;
         }
-        Mi("_Neues Element", "Einfg", NewItem, Glyphs.Add);
-        Mi("_Eigenschaften", "Eingabe", EditSelected, Glyphs.Properties);
-        Mi("Element _löschen", "Entf", DeleteSelected, Glyphs.Delete);
-        Mi(L("Alle löschen"), null, DeleteAll);
+        Mi("_New Item", "Ins", NewItem, Glyphs.Add);
+        Mi("_Properties", "Input", EditSelected, Glyphs.Properties);
+        Mi("_Delete Item", "Del", DeleteSelected, Glyphs.Delete);
+        Mi(L("Delete All"), null, DeleteAll);
         cm.Items.Add(new Separator());
-        Mi("Ausschneiden", "Strg+X", Cut, Glyphs.Cut);
-        Mi("Kopieren", "Strg+C", Copy, Glyphs.Copy);
-        Mi("Einfügen", "Strg+V", Paste, Glyphs.Paste);
-        Mi("Duplizieren", "Strg+D", Duplicate);
+        Mi("Cut", "Strg+X", Cut, Glyphs.Cut);
+        Mi("Copy", "Strg+C", Copy, Glyphs.Copy);
+        Mi("Insert", "Strg+V", Paste, Glyphs.Paste);
+        Mi("Duplicate", "Strg+D", Duplicate);
         cm.Items.Add(new Separator());
-        Mi("Nach oben", "Strg+↑", () => Move(-1), Glyphs.Up);
-        Mi("Nach unten", "Strg+↓", () => Move(1), Glyphs.Down);
-        Mi("An den Anfang", "Strg+Pos1", () => Move(int.MinValue), Glyphs.Top);
-        Mi("Ans Ende", "Strg+Ende", () => Move(int.MaxValue), Glyphs.Bottom);
+        Mi("Move Up", "Strg+↑", () => Move(-1), Glyphs.Up);
+        Mi("Move Down", "Strg+↓", () => Move(1), Glyphs.Down);
+        Mi("Move to Top", "Strg+Pos1", () => Move(int.MinValue), Glyphs.Top);
+        Mi("Move to Bottom", "Strg+Ende", () => Move(int.MaxValue), Glyphs.Bottom);
         cm.Items.Add(new Separator());
-        var special = new MenuItem { Header = L("Spezielle Elemente") };
-        foreach (var (h, kind) in new[] { ("Kommentarzeile …", 0), ("Leerzeile", 1), (L("ISPP-Zeile …"), 2) })
+        var special = new MenuItem { Header = L("Special Items") };
+        foreach (var (h, kind) in new[] { ("Kommentarzeile …", 0), ("Leerzeile", 1), (L("ISPP Line …"), 2) })
         {
             var mi = new MenuItem { Header = h };
             mi.Click += (_, _) => InsertSpecial(kind);
@@ -296,20 +296,20 @@ public sealed class SectionView : DockPanel, IScriptView
         if (Key.Equals("Files", StringComparison.OrdinalIgnoreCase))
         {
             cm.Items.Add(new Separator());
-            Mi("Dateien hinzufügen …", null, AddFiles, Glyphs.File);
-            Mi("Ordner hinzufügen …", null, () => AddFolder(null), Glyphs.Folder);
-            Mi("Vorhandene Dateien prüfen", null, VerifyFiles, Glyphs.Check);
-            var paths = new MenuItem { Header = L("Pfade umwandeln") };
-            var rel = new MenuItem { Header = L("Relativ") }; rel.Click += (_, _) => ConvertPaths(true);
-            var abs = new MenuItem { Header = L("Absolut") }; abs.Click += (_, _) => ConvertPaths(false);
+            Mi("Add Files …", null, AddFiles, Glyphs.File);
+            Mi("Add Folder …", null, () => AddFolder(null), Glyphs.Folder);
+            Mi("Check Existing Files", null, VerifyFiles, Glyphs.Check);
+            var paths = new MenuItem { Header = L("Convert Paths") };
+            var rel = new MenuItem { Header = L("Relative") }; rel.Click += (_, _) => ConvertPaths(true);
+            var abs = new MenuItem { Header = L("Absolute") }; abs.Click += (_, _) => ConvertPaths(false);
             paths.Items.Add(rel); paths.Items.Add(abs);
             cm.Items.Add(paths);
-            Mi("Quellordner öffnen", null, OpenSourceFolder, Glyphs.Folder);
+            Mi("Open Source Folder", null, OpenSourceFolder, Glyphs.Folder);
         }
         cm.Items.Add(new Separator());
-        Mi("Im Skript anzeigen", null, ShowInScript, Glyphs.Script);
-        Mi("Alles markieren", "Strg+A", () => _grid.SelectAll(), Glyphs.SelectAll);
-        Mi("Ansicht anpassen …", null, CustomizeColumns, Glyphs.Columns);
+        Mi("Show in Script", null, ShowInScript, Glyphs.Script);
+        Mi("Select All", "Strg+A", () => _grid.SelectAll(), Glyphs.SelectAll);
+        Mi("Customize View …", null, CustomizeColumns, Glyphs.Columns);
         return cm;
     }
 
@@ -376,8 +376,8 @@ public sealed class SectionView : DockPanel, IScriptView
         string? line;
         if (r.IsSpecial)
         {
-            var f = new FormDialog(L("Spezielles Element"), L("Text der Kommentar- bzw. ISPP-Zeile."));
-            var t = f.AddText(L("Zeile"), r.Line.Text, multiline: false);
+            var f = new FormDialog(L("Special Item"), L("Text of the comment or ISPP line."));
+            var t = f.AddText(L("Line"), r.Line.Text, multiline: false);
             if (!f.ShowDialog()) return;
             line = t.Value;
         }
@@ -393,7 +393,7 @@ public sealed class SectionView : DockPanel, IScriptView
     {
         var sel = Selected;
         if (sel.Count == 0) return;
-        if (sel.Count > 1 && !Ui.Ask(LF("{0} Einträge löschen?", sel.Count))) return;
+        if (sel.Count > 1 && !Ui.Ask(LF("Delete {0} entries?", sel.Count))) return;
         var ed = _doc.BeginEdit();
         foreach (var r in sel) ed.DeleteLine(r.Line.Index);
         _doc.Apply(ed);
@@ -401,7 +401,7 @@ public sealed class SectionView : DockPanel, IScriptView
 
     private void DeleteAll()
     {
-        if (_rows.Count == 0 || !Ui.Ask(LF("Alle {0} Einträge in [{1}] löschen?", _rows.Count, Key))) return;
+        if (_rows.Count == 0 || !Ui.Ask(LF("Delete all {0} entries in [{1}]?", _rows.Count, Key))) return;
         var ed = _doc.BeginEdit();
         foreach (var r in _rows) ed.DeleteLine(r.Line.Index);
         _doc.Apply(ed);
@@ -476,9 +476,9 @@ public sealed class SectionView : DockPanel, IScriptView
         if (kind == 1) line = "";
         else
         {
-            var f = new FormDialog(kind == 0 ? "Kommentarzeile" : L("ISPP-Zeile"),
-                kind == 0 ? "Text des Kommentars (ohne Semikolon)." : L("Präprozessor-Anweisung, z. B. #define Name \"Wert\"."));
-            var t = f.AddText(kind == 0 ? "Kommentar" : "Anweisung", kind == 0 ? "" : "#", required: true);
+            var f = new FormDialog(kind == 0 ? "Kommentarzeile" : L("ISPP Line"),
+                kind == 0 ? "Text des Kommentars (ohne Semikolon)." : L("Preprocessor statement, e.g. #define Name \"Value\"."));
+            var t = f.AddText(kind == 0 ? "Comment" : "Anweisung", kind == 0 ? "" : "#", required: true);
             if (!f.ShowDialog()) return;
             line = kind == 0 ? "; " + t.Value : t.Value.StartsWith('#') ? t.Value : "#" + t.Value;
         }
@@ -519,13 +519,13 @@ public sealed class SectionView : DockPanel, IScriptView
     {
         folder ??= Ui.PickFolder(_doc.SourceDirectory);
         if (folder == null) return;
-        var f = new FormDialog(L("Ordner hinzufügen"), folder);
-        var dest = f.AddCombo(L("Zielordner"), ["{app}", "{app}\\" + Path.GetFileName(folder), "{commonappdata}", "{userappdata}", "{tmp}"], "{app}");
-        var mask = f.AddText(L("Platzhalter"), "*");
-        var recurse = f.AddCheck(L("Unterordner einbeziehen"), true);
-        var dirs = f.AddCheck(L("[Dirs]-Einträge für leere Ordner anlegen"), false);
-        var external = f.AddCheck(L("Dateien zur Installationszeit kopieren (external)"), false);
-        var single = f.AddCheck(L("Jede Datei als eigenen Eintrag anlegen"), false);
+        var f = new FormDialog(L("Add Folder"), folder);
+        var dest = f.AddCombo(L("Destination Folder"), ["{app}", "{app}\\" + Path.GetFileName(folder), "{commonappdata}", "{userappdata}", "{tmp}"], "{app}");
+        var mask = f.AddText(L("Wildcard"), "*");
+        var recurse = f.AddCheck(L("Include subfolders"), true);
+        var dirs = f.AddCheck(L("Create [Dirs] entries for empty folders"), false);
+        var external = f.AddCheck(L("Copy files at install time (external)"), false);
+        var single = f.AddCheck(L("Create each file as a separate entry"), false);
         if (!f.ShowDialog()) return;
         var lines = new List<string>();
         var dirLines = new List<string>();
@@ -560,7 +560,7 @@ public sealed class SectionView : DockPanel, IScriptView
                 dirLines.Add(e.ToText());
             }
         }
-        if (lines.Count == 0) { Ui.Info(L("Im Ordner wurden keine passenden Dateien gefunden.")); return; }
+        if (lines.Count == 0) { Ui.Info(L("No matching files were found in the folder.")); return; }
         if (dirLines.Count > 0)
         {
             var ed = _doc.BeginEdit();
@@ -572,7 +572,7 @@ public sealed class SectionView : DockPanel, IScriptView
 
     private void VerifyFiles()
     {
-        if (_doc.FilePath == null) { Ui.Info(L("Das Skript muss dazu zuerst gespeichert werden.")); return; }
+        if (_doc.FilePath == null) { Ui.Info(L("The script must be saved first.")); return; }
         var baseDir = _doc.SourceDirectory;
         var missing = new List<string>();
         foreach (var r in _rows.Where(r => r.Entry != null))
@@ -583,17 +583,17 @@ public sealed class SectionView : DockPanel, IScriptView
             bool ok = src.Contains('*') || src.Contains('?')
                 ? Directory.Exists(Path.GetDirectoryName(full)) && Directory.EnumerateFiles(Path.GetDirectoryName(full)!, Path.GetFileName(full)).Any()
                 : File.Exists(full);
-            if (!ok) missing.Add(LF("Zeile {0}: {1}", r.Line.Index + 1, src));
+            if (!ok) missing.Add(LF("Line {0}: {1}", r.Line.Index + 1, src));
         }
-        if (missing.Count == 0) Ui.Info(L("Alle Quelldateien sind vorhanden."));
-        else Ui.Warn(LF("{0} Quelldatei(en) nicht gefunden:\n\n", missing.Count) + string.Join("\n", missing.Take(40)) + (missing.Count > 40 ? "\n…" : ""));
+        if (missing.Count == 0) Ui.Info(L("All source files exist."));
+        else Ui.Warn(LF("{0} source file(s) not found:\n\n", missing.Count) + string.Join("\n", missing.Take(40)) + (missing.Count > 40 ? "\n…" : ""));
     }
 
     private void ConvertPaths(bool relative)
     {
         var rows = Selected.Count > 0 ? Selected : _rows;
         var baseDir = _doc.SourceDirectory;
-        if (baseDir == null) { Ui.Info(L("Das Skript muss dazu zuerst gespeichert werden.")); return; }
+        if (baseDir == null) { Ui.Info(L("The script must be saved first.")); return; }
         var ed = _doc.BeginEdit();
         foreach (var r in rows.Where(r => r.Entry != null))
         {
@@ -615,7 +615,7 @@ public sealed class SectionView : DockPanel, IScriptView
         if (src == null) return;
         var dir = Path.GetDirectoryName(PathUtil.MakeAbsolute(src, _doc.SourceDirectory));
         if (dir != null && Directory.Exists(dir)) Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
-        else Ui.Warn(L("Der Quellordner existiert nicht."));
+        else Ui.Warn(L("The source folder does not exist."));
     }
 
     private void OnDrop(object sender, DragEventArgs e)
@@ -639,21 +639,21 @@ public sealed class SectionView : DockPanel, IScriptView
         try
         {
             var lines = Importers.FromRegFile(Importers.ReadText(path));
-            if (lines.Count == 0) { Ui.Info(L("Die Datei enthält keine Registry-Einträge.")); return; }
+            if (lines.Count == 0) { Ui.Info(L("The file contains no registry entries.")); return; }
             var ed = _doc.BeginEdit(); ed.AppendToSection("Registry", lines); _doc.Apply(ed);
         }
-        catch (Exception ex) { Ui.Error(L("Import fehlgeschlagen: ") + ex.Message); }
+        catch (Exception ex) { Ui.Error(L("Import failed: ") + ex.Message); }
     }
 
     public void ImportIni()
     {
         var path = Ui.PickFile("INI-Dateien (*.ini)|*.ini|Alle Dateien (*.*)|*.*");
         if (path == null) return;
-        var f = new FormDialog(L("INI-Datei importieren"), L("Zieldatei, in die Setup die Werte schreibt."));
-        var target = f.AddText(L("Zieldatei"), "{app}\\" + Path.GetFileName(path), required: true);
+        var f = new FormDialog(L("Import INI File"), L("Target file to which Setup writes the values."));
+        var target = f.AddText(L("Target File"), "{app}\\" + Path.GetFileName(path), required: true);
         if (!f.ShowDialog()) return;
         var lines = Importers.FromIni(Importers.ReadText(path), target.Value);
-        if (lines.Count == 0) { Ui.Info(L("Die Datei enthält keine Schlüssel.")); return; }
+        if (lines.Count == 0) { Ui.Info(L("The file contains no keys.")); return; }
         var ed = _doc.BeginEdit(); ed.AppendToSection("INI", lines); _doc.Apply(ed);
     }
 
@@ -662,8 +662,8 @@ public sealed class SectionView : DockPanel, IScriptView
         var path = Ui.PickFile("Meldungsdateien (*.isl)|*.isl|Alle Dateien (*.*)|*.*", AppState.Installation?.LanguagesDirectory);
         if (path == null) return;
         var langs = _doc.Model.EntryNames("Languages").ToList();
-        var f = new FormDialog(L("Meldungsdatei importieren"), L("Optional einer Sprache aus [Languages] zuordnen."));
-        var lang = f.AddCombo(L("Sprache"), new[] { "" }.Concat(langs), "", editable: true);
+        var f = new FormDialog(L("Import Messages File"), L("Optionally assign to a language from [Languages]."));
+        var lang = f.AddCombo(L("Language"), new[] { "" }.Concat(langs), "", editable: true);
         if (!f.ShowDialog()) return;
         var lines = Importers.FromMessagesFile(Importers.ReadText(path), lang.Value.Length > 0 ? lang.Value : null);
         var ed = _doc.BeginEdit(); ed.AppendToSection("Messages", lines); _doc.Apply(ed);
@@ -672,10 +672,10 @@ public sealed class SectionView : DockPanel, IScriptView
     public void AddStandardLanguages()
     {
         var inst = AppState.Installation;
-        if (inst == null) { Ui.Warn(L("Inno Setup wurde nicht gefunden.")); return; }
+        if (inst == null) { Ui.Warn(L("Inno Setup was not found.")); return; }
         var existing = _doc.Model.Entries("Languages").Select(e => e.Entry.Get("MessagesFile") ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
         var items = LanguageFiles.All(inst).Select(l => new CheckItem(l.Name, existing.Contains(l.MessagesFile), l.MessagesFile, l)).ToList();
-        var dlg = new ChecklistDialog(L("Standard-Sprachen hinzufügen"), "Sprachdateien aus dem Inno-Setup-Verzeichnis.", items);
+        var dlg = new ChecklistDialog(L("Add Default Languages"), "Sprachdateien aus dem Inno-Setup-Verzeichnis.", items);
         if (!dlg.ShowDialog()) return;
         var lines = dlg.CheckedItems.Select(i => (WizardLanguage)i.Tag!).Where(l => !existing.Contains(l.MessagesFile))
             .Select(l => $"Name: \"{l.Name}\"; MessagesFile: \"{l.MessagesFile}\"").ToList();
