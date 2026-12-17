@@ -4,3 +4,5 @@ obj/
 *.user
 TestResults/
 docs/
+publish/
+installer/Output/
