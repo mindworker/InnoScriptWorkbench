@@ -180,7 +180,7 @@ public sealed class DebugSession
         try
         {
             if (reason == null && _process != null && _process.HasExited)
-                text = $"{Path.GetFileName(_process.StartInfo.FileName)} Exit-Code: {_process.ExitCode}";
+                text = $"{Path.GetFileName(_process.StartInfo.FileName)} exit code: {_process.ExitCode}";
         }
         catch { }
         if (_clientProcess != IntPtr.Zero) { CloseHandle(_clientProcess); _clientProcess = IntPtr.Zero; }

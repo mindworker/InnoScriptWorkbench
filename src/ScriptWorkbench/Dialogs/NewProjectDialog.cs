@@ -108,10 +108,10 @@ public sealed class NewProjectDialog : Window
         Choice = (NewProjectChoice)Math.Max(0, _kinds.SelectedIndex);
         _desc.Text = Choice switch
         {
-            NewProjectChoice.Empty => "Ein leeres Skript ohne Abschnitte.",
+            NewProjectChoice.Empty => L("An empty script without sections."),
             NewProjectChoice.Simple => L("A basic skeleton with [Setup], [Languages], [Files], [Icons] and [Run]. The wizard asks for the details step by step."),
             NewProjectChoice.Recent => _recent.Items.Count == 0 ? L("No scripts opened yet.") : L("Reopen a recently edited script."),
-            _ => "Ein vorhandenes Skript als Ausgangspunkt. Eigene Vorlagen-Ordner lassen sich in den Optionen angeben; die Beispiele von Inno Setup stehen immer zur Wahl.",
+            _ => L("An existing script as a starting point. Your own template folders can be set in the options; the Inno Setup examples are always available."),
         };
         _wizard.Visibility = Choice == NewProjectChoice.Simple ? Visibility.Visible : Visibility.Collapsed;
         _templates.Visibility = Choice == NewProjectChoice.Template ? Visibility.Visible : Visibility.Collapsed;

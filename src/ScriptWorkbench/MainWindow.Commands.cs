@@ -435,7 +435,7 @@ public partial class MainWindow
     // --- Befehlsimplementierungen
     private void OpenDialog()
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Ui.ScriptFilter, Multiselect = true, InitialDirectory = _active?.Directory ?? "" };
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Ui.LocFilter(Ui.ScriptFilter), Multiselect = true, InitialDirectory = _active?.Directory ?? "" };
         if (dlg.ShowDialog(this) == true) OpenFiles(dlg.FileNames);
     }
 
@@ -572,7 +572,7 @@ public partial class MainWindow
         var ext = f.AddText(L("Extension"), ".myp", required: true);
         var type = f.AddText(L("Type Name"), L("MyProgram.File"), required: true);
         var desc = f.AddText(L("Description"), L("My File"), required: true);
-        var prog = f.AddText(L("Program"), exe != null ? "{app}\\" + exe : "{app}\\MeinProgramm.exe", required: true);
+        var prog = f.AddText(L("Program"), exe != null ? "{app}\\" + exe : "{app}\\MyProgram.exe", required: true);
         var icon = f.AddText(L("Icon File"), "");
         var idx = f.AddInt("Icon Index", 0, 0, 9999);
         f.Validate = () => type.Value.Contains(' ') || type.Value.Contains('\\') ? L("The type name must not contain spaces or “\\”.") : null;
@@ -582,8 +582,8 @@ public partial class MainWindow
 
     private void InstallFonts()
     {
-        var dlg = new ListEditDialog(L("Install Fonts"), L("One line per font: font name (as shown in Control Panel) and font file."), "Schriftname", L("File"),
-            [], second => Ui.PickFile("Schriften (*.ttf;*.otf;*.fon)|*.ttf;*.otf;*.fon|Alle Dateien (*.*)|*.*") is { } p ? Rel(p) : null);
+        var dlg = new ListEditDialog(L("Install Fonts"), L("One line per font: font name (as shown in Control Panel) and font file."), L("Font Name"), L("File"),
+            [], second => Ui.PickFile("Fonts (*.ttf;*.otf;*.fon)|*.ttf;*.otf;*.fon|All files (*.*)|*.*") is { } p ? Rel(p) : null);
         if (dlg.ShowDialog() != true || dlg.Rows.Count == 0) return;
         AppendBlocks(HelperGenerators.InstallFonts(dlg.Rows.Select(r => (r.A, r.B))));
     }
@@ -663,9 +663,9 @@ public partial class MainWindow
         if (_active == null) return;
         var (filter, ext, text) = section switch
         {
-            "INI" => ("INI-Dateien (*.ini)|*.ini", ".ini", Importers.ExportIni(_active.Model)),
-            "Messages" => ("Meldungsdateien (*.isl)|*.isl", ".isl", Importers.ExportMessages(_active.Model)),
-            _ => ("Registry-Dateien (*.reg)|*.reg", ".reg", Importers.ExportRegistry(_active.Model)),
+            "INI" => ("INI files (*.ini)|*.ini", ".ini", Importers.ExportIni(_active.Model)),
+            "Messages" => ("Message files (*.isl)|*.isl", ".isl", Importers.ExportMessages(_active.Model)),
+            _ => ("Registry files (*.reg)|*.reg", ".reg", Importers.ExportRegistry(_active.Model)),
         };
         var path = Ui.PickSaveFile(filter, null, _active.Directory, ext);
         if (path == null) return;

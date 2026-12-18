@@ -85,7 +85,7 @@ public sealed class WizardWindow : Window
         int r = g.RowDefinitions.Count - 1;
         if (label != null)
         {
-            var l = new Label { Content = label, Target = c, Padding = new Thickness(0, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
+            var l = new Label { Content = L(label), Target = c, Padding = new Thickness(0, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
             Grid.SetRow(l, r); g.Children.Add(l);
         }
         c.Margin = new Thickness(0, 3, 0, 3);
@@ -108,7 +108,7 @@ public sealed class WizardWindow : Window
         return c;
     }
 
-    private static DockPanel PathBox(TextBox tb, bool folder, string filter = "Alle Dateien (*.*)|*.*")
+    private static DockPanel PathBox(TextBox tb, bool folder, string filter = "All files (*.*)|*.*")
     {
         var b = new Button { Content = "…", MinWidth = 30, Margin = new Thickness(4, 0, 0, 0) };
         b.Click += (_, _) => { var p = folder ? Ui.PickFolder() : Ui.PickFile(filter); if (p != null) tb.Text = p; };
@@ -126,15 +126,15 @@ public sealed class WizardWindow : Window
         var empty = Cb(L("Create empty script (the wizard ends here)"), false, v => d.EmptyScript = v);
         welcome.Children.Add(new TextBlock { Text = L("The wizard asks for the most important details and generates a script from them that can then be edited further in all views."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
         welcome.Children.Add(empty);
-        _pages.Add(("Willkommen", L("Create a new script step by step."), welcome, () => null));
+        _pages.Add((L("Welcome"), L("Create a new script step by step."), welcome, () => null));
 
         // 2 Applikation
         var g = Form();
         Row(g, L("Application name *"), Tb(d.AppName, v => { d.AppName = v; }));
-        Row(g, "Version *", Tb(d.AppVersion, v => d.AppVersion = v));
-        Row(g, "Herausgeber", Tb(d.AppPublisher, v => d.AppPublisher = v));
-        Row(g, "Website", Tb(d.AppUrl, v => d.AppUrl = v));
-        _pages.Add(("Anwendung", L("Name, version and publisher of the application."), g,
+        Row(g, L("Version *"), Tb(d.AppVersion, v => d.AppVersion = v));
+        Row(g, L("Publisher"), Tb(d.AppPublisher, v => d.AppPublisher = v));
+        Row(g, L("Website"), Tb(d.AppUrl, v => d.AppUrl = v));
+        _pages.Add((L("Application"), L("Name, version and publisher of the application."), g,
             () => d.AppName.Trim().Length == 0 ? L("Please enter a name for the application.") : d.AppVersion.Trim().Length == 0 ? L("Please enter a version.") : null));
 
         // 3 Ordner
@@ -143,9 +143,9 @@ public sealed class WizardWindow : Window
         var custom = Tb("", v => d.DestBaseCustom = v); custom.IsEnabled = false;
         baseCombo.SelectionChanged += (_, _) => { d.DestBase = (string)baseCombo.SelectedItem; custom.IsEnabled = d.DestBase == "custom"; };
         var dirName = Tb(d.AppDirName, v => d.AppDirName = v);
-        Row(g, "Basisordner *", baseCombo);
-        Row(g, "Eigener Basisordner", custom);
-        Row(g, "Ordnername *", dirName);
+        Row(g, L("Base folder *"), baseCombo);
+        Row(g, L("Custom base folder"), custom);
+        Row(g, L("Folder name *"), dirName);
         Row(g, null, Cb(L("User may change the folder"), d.AllowDirChange, v => d.AllowDirChange = v));
         Row(g, null, Cb(L("The application does not need its own folder"), d.NoAppDir, v => { d.NoAppDir = v; dirName.IsEnabled = !v; baseCombo.IsEnabled = !v; }));
         _pages.Add((L("Folder"), L("Where will the application be installed?"), g,
@@ -156,7 +156,7 @@ public sealed class WizardWindow : Window
         var files = new DockPanel();
         var fg = Form();
         var mainExe = Tb("", v => d.MainExe = v);
-        Row(fg, "Hauptprogramm *", PathBox(mainExe, false, "Programme (*.exe)|*.exe|Alle Dateien (*.*)|*.*"));
+        Row(fg, L("Main program *"), PathBox(mainExe, false, "Programs (*.exe)|*.exe|All files (*.*)|*.*"));
         Row(fg, null, Cb(L("The application has no main program"), d.NoMainExe, v => { d.NoMainExe = v; mainExe.IsEnabled = !v; }));
         Row(fg, null, Cb(L("Launch application after installation"), d.RunAfterInstall, v => d.RunAfterInstall = v));
         DockPanel.SetDock(fg, Dock.Top);
@@ -189,7 +189,7 @@ public sealed class WizardWindow : Window
         DockPanel.SetDock(lbl, Dock.Top); files.Children.Add(lbl);
         DockPanel.SetDock(btns, Dock.Bottom); files.Children.Add(btns);
         files.Children.Add(list);
-        _pages.Add(("Files", L("The main program and all other files of the application."), files,
+        _pages.Add((L("Files"), L("The main program and all other files of the application."), files,
             () => !d.NoMainExe && d.MainExe.Trim().Length == 0 ? L("Please select the main program or check “no main program”.") : null));
 
         // 5 Verknüpfungen
@@ -205,18 +205,18 @@ public sealed class WizardWindow : Window
 
         // 6 Dokumentation
         g = Form();
-        Row(g, "Lizenzdatei", PathBox(Tb("", v => d.LicenseFile = v), false, "Text/RTF (*.txt;*.rtf)|*.txt;*.rtf|Alle Dateien (*.*)|*.*"));
-        Row(g, "Info vor der Installation", PathBox(Tb("", v => d.InfoBeforeFile = v), false, "Text/RTF (*.txt;*.rtf)|*.txt;*.rtf|Alle Dateien (*.*)|*.*"));
-        Row(g, "Info nach der Installation", PathBox(Tb("", v => d.InfoAfterFile = v), false, "Text/RTF (*.txt;*.rtf)|*.txt;*.rtf|Alle Dateien (*.*)|*.*"));
-        _pages.Add(("Dokumentation", L("Texts that Setup shows before or after installation (optional)."), g, () => null));
+        Row(g, L("License file"), PathBox(Tb("", v => d.LicenseFile = v), false, "Text/RTF (*.txt;*.rtf)|*.txt;*.rtf|All files (*.*)|*.*"));
+        Row(g, L("Info before installation"), PathBox(Tb("", v => d.InfoBeforeFile = v), false, "Text/RTF (*.txt;*.rtf)|*.txt;*.rtf|All files (*.*)|*.*"));
+        Row(g, L("Info after installation"), PathBox(Tb("", v => d.InfoAfterFile = v), false, "Text/RTF (*.txt;*.rtf)|*.txt;*.rtf|All files (*.*)|*.*"));
+        _pages.Add((L("Documentation"), L("Texts that Setup shows before or after installation (optional)."), g, () => null));
 
         // 7 Installationsmodus
         g = Form();
-        var priv = new ComboBox { ItemsSource = new[] { "Administrator (alle Benutzer)", "Aktueller Benutzer" }, SelectedIndex = 0 };
+        var priv = new ComboBox { ItemsSource = new[] { L("Administrator (all users)"), L("Current user") }, SelectedIndex = 0 };
         priv.SelectionChanged += (_, _) => d.PrivilegesRequired = priv.SelectedIndex == 0 ? "admin" : "lowest";
         Row(g, L("Install for"), priv);
         Row(g, null, Cb(L("User may choose at startup"), d.AllowPrivilegesOverride, v => d.AllowPrivilegesOverride = v));
-        _pages.Add(("Installationsmodus", "Mit welchen Rechten installiert Setup?", g, () => null));
+        _pages.Add((L("Installation mode"), L("With which privileges does Setup install?"), g, () => null));
 
         // 8 Sprachen
         var langPanel = new DockPanel();
@@ -230,7 +230,7 @@ public sealed class WizardWindow : Window
         lb.Children.Add(all); lb.Children.Add(none);
         DockPanel.SetDock(lb, Dock.Bottom);
         langPanel.Children.Add(lb); langPanel.Children.Add(langList);
-        _pages.Add(("Languages", L("Languages that Setup offers. At least one is required."), langPanel, () =>
+        _pages.Add((L("Languages"), L("Languages that Setup offers. At least one is required."), langPanel, () =>
         {
             d.Languages = boxes.Where(b => b.IsChecked == true).Select(b => (WizardLanguage)b.Tag).ToList();
             return d.Languages.Count == 0 ? L("Please select at least one language.") : null;
@@ -238,14 +238,14 @@ public sealed class WizardWindow : Window
 
         // 9 Compiler
         g = Form();
-        Row(g, "Ausgabeordner", PathBox(Tb("", v => d.OutputDir = v), true));
+        Row(g, L("Output folder"), PathBox(Tb("", v => d.OutputDir = v), true));
         Row(g, L("Setup file name"), Tb(d.OutputBaseFilename, v => d.OutputBaseFilename = v));
-        Row(g, "Setup-Symbol", PathBox(Tb("", v => d.SetupIconFile = v), false, "Symbole (*.ico)|*.ico"));
+        Row(g, L("Setup icon"), PathBox(Tb("", v => d.SetupIconFile = v), false, "Icons (*.ico)|*.ico"));
         var pw = new PasswordBox { MinHeight = 24 };
         pw.PasswordChanged += (_, _) => d.Password = pw.Password;
-        Row(g, "Kennwort", pw);
+        Row(g, L("Password"), pw);
         Row(g, null, Cb(L("Encrypt files (requires a password)"), d.Encryption, v => d.Encryption = v));
-        _pages.Add(("Compiler", L("Where and under what name will Setup be created?"), g,
+        _pages.Add((L("Compiler"), L("Where and under what name will Setup be created?"), g,
             () => d.Encryption && d.Password.Length == 0 ? L("A password is required for encryption.") : null));
 
         // 10 Präprozessor
@@ -259,7 +259,7 @@ public sealed class WizardWindow : Window
         fin.Children.Add(new TextBlock { Text = L("The wizard has all the details. “Finish” creates the script in a new tab."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
         _compileNow = new CheckBox { Content = L("Then save the script and compile it right away") };
         fin.Children.Add(_compileNow);
-        _pages.Add(("Fertig", L("The script will be generated now."), fin, () => null));
+        _pages.Add((L("Done"), L("The script will be generated now."), fin, () => null));
     }
 
     private void Go(int i)
@@ -279,7 +279,7 @@ public sealed class WizardWindow : Window
             it.Background = Brushes.Transparent;
         }
         _back.IsEnabled = i > 0;
-        _next.Content = i == _pages.Count - 1 || (i == 0 && _d.EmptyScript) ? "Fertigstellen" : "Next >";
+        _next.Content = i == _pages.Count - 1 || (i == 0 && _d.EmptyScript) ? L("Finish") : L("Next >");
     }
 
     private void Next()
@@ -287,7 +287,7 @@ public sealed class WizardWindow : Window
         if (_pages[_index].Validate() is { } msg) { Ui.Warn(msg, Title); return; }
         if (_index == _pages.Count - 1 || (_index == 0 && _d.EmptyScript))
         {
-            if (_d.AppDirName == "Meine Anwendung" && _d.AppName != "Meine Anwendung") _d.AppDirName = _d.AppName;
+            if (_d.AppDirName == "My Application" && _d.AppName != "My Application") _d.AppDirName = _d.AppName;
             Result = _d;
             DialogResult = true;
             return;
@@ -295,9 +295,9 @@ public sealed class WizardWindow : Window
         // Ordner- und Gruppenname folgen dem Namen, solange der Benutzer sie nicht geändert hat
         if (_index == 1)
             foreach (var tb in FindTextBoxes(_pages[2].Page).Concat(FindTextBoxes(_pages[4].Page)))
-                if (tb.Text == "Meine Anwendung") tb.Text = _d.AppName;
+                if (tb.Text == "My Application") tb.Text = _d.AppName;
         Go(_index + 1);
-        _next.Content = _index == _pages.Count - 1 ? "Fertigstellen" : "Next >";
+        _next.Content = _index == _pages.Count - 1 ? L("Finish") : L("Next >");
     }
 
     private static IEnumerable<TextBox> FindTextBoxes(DependencyObject root)

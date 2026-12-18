@@ -42,7 +42,7 @@ public sealed class ScriptDocument : Grid
 
     public ScriptDocument()
     {
-        UntitledName = "Unbenannt" + (++_untitled) + ".iss";
+        UntitledName = L("Untitled") + (++_untitled) + ".iss";
         Children.Add(Editor);
         Children.Add(_viewHost);
         _viewHost.Visibility = Visibility.Collapsed;
@@ -140,7 +140,7 @@ public sealed class ScriptDocument : Grid
 
     public void Save(string? path = null)
     {
-        path ??= FilePath ?? throw new InvalidOperationException("Kein Dateiname");
+        path ??= FilePath ?? throw new InvalidOperationException("No file name");
         var data = ScriptFile.Encode(Editor.Document.Text, AppState.Settings.SaveEncoding,
             path.Equals(FilePath, StringComparison.OrdinalIgnoreCase) ? _loaded : null);
         _watcher?.Dispose(); _watcher = null;

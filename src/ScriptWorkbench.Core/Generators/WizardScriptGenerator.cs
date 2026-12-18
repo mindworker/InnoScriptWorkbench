@@ -22,14 +22,14 @@ public sealed class WizardData
 {
     public bool EmptyScript { get; set; }
     // Applikation
-    public string AppName { get; set; } = "Meine Anwendung";
+    public string AppName { get; set; } = "My Application";
     public string AppVersion { get; set; } = "1.0";
     public string AppPublisher { get; set; } = "";
     public string AppUrl { get; set; } = "";
     // Ordner
     public string DestBase { get; set; } = "{autopf}";
     public string DestBaseCustom { get; set; } = "";
-    public string AppDirName { get; set; } = "Meine Anwendung";
+    public string AppDirName { get; set; } = "My Application";
     public bool AllowDirChange { get; set; } = true;
     public bool NoAppDir { get; set; }
     // Dateien
@@ -38,7 +38,7 @@ public sealed class WizardData
     public bool RunAfterInstall { get; set; } = true;
     public List<WizardFileItem> OtherFiles { get; set; } = new();
     // Verknüpfungen
-    public string GroupName { get; set; } = "Meine Anwendung";
+    public string GroupName { get; set; } = "My Application";
     public bool AllowGroupChange { get; set; } = true;
     public bool AllowNoIcons { get; set; }
     public bool InternetShortcut { get; set; }

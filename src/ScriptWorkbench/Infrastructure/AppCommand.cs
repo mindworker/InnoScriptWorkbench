@@ -57,7 +57,7 @@ public sealed class AppCommand : ICommand
             p.Length == 2 && p[0] == 'D' && char.IsDigit(p[1]) ? p[1..] : p switch
             {
                 "Ctrl" => L("Ctrl"), "Shift" => L("Shift"), "Insert" => L("Ins"), "Delete" => L("Del"),
-                "Return" or "Enter" => L("Input"), "Space" => L("Space"), "Tab" => "Tab", _ => p,
+                "Return" or "Enter" => L("Input"), "Space" => L("Space"), "Home" => L("Home"), "End" => L("End"), "Tab" => "Tab", _ => p,
             });
         return string.Join("+", parts);
     }

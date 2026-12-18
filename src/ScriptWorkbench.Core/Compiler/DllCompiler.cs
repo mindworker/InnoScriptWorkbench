@@ -38,7 +38,7 @@ public sealed class DllCompiler : IDisposable
 
     public DllCompiler(InnoSetupInstallation inst)
     {
-        if (!Environment.Is64BitProcess) throw new PlatformNotSupportedException("Nur 64-Bit");
+        if (!Environment.Is64BitProcess) throw new PlatformNotSupportedException("64-bit only");
         _lib = LoadLibraryExW(inst.CompilerDllPath, IntPtr.Zero, 0x8 /* LOAD_WITH_ALTERED_SEARCH_PATH */);
         if (_lib == IntPtr.Zero)
             throw new InvalidOperationException(LF("ISCmplr.dll could not be loaded (error {0}). The DLL must be 64-bit (Inno Setup 7).", Marshal.GetLastWin32Error()));

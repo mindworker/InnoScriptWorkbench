@@ -144,7 +144,7 @@ public class FormDialog : Window
         return Place(label, tb, () => tb.Text, v => tb.Text = v, false);
     }
 
-    public FormField AddPath(string label, string? value, bool folder = false, string filter = "Alle Dateien (*.*)|*.*",
+    public FormField AddPath(string label, string? value, bool folder = false, string filter = "All files (*.*)|*.*",
         bool required = false, Func<string?>? baseDir = null, Func<string, string>? transform = null)
     {
         var tb = new TextBox { Text = value ?? "" };
@@ -208,9 +208,9 @@ public class FormDialog : Window
     }
 
     /// <summary>Dialog, dessen OK-Knopf eine Aktion ausführt, ohne zu schließen (Validate liefert "\0").</summary>
-    public void ShowDialogKeepOpen(string okText = "Auswerten")
+    public void ShowDialogKeepOpen(string okText = "Evaluate")
     {
-        OkButton.Content = okText;
+        OkButton.Content = L(okText);
         CancelButton.Content = L("Close");
         ShowDialog();
     }

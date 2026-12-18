@@ -38,7 +38,7 @@ public sealed class AboutWindow : Window
             TextWrapping = TextWrapping.Wrap,
             Text = L("Editor, form interface and debugger for Inno Setup scripts.\n\n") +
                    L("Compiling uses Inno Setup by Jordan Russell and Martijn Laan (jrsoftware.org), which must be installed separately.\n\n") +
-                   "Verwendete Bibliotheken: AvalonEdit, AvalonDock (Dirkster), CommunityToolkit.Mvvm.",
+                   L("Libraries used: AvalonEdit, AvalonDock (Dirkster), CommunityToolkit.Mvvm."),
         });
         var inst = AppState.Installation;
         body.Children.Add(new TextBlock

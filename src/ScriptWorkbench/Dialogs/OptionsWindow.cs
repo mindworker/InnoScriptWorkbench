@@ -35,7 +35,7 @@ public sealed class OptionsWindow : Window
         var left = new StackPanel { Orientation = Orientation.Horizontal };
         Button B(Panel p, string t, Action a, bool def = false, bool cancel = false)
         {
-            var b = new Button { Content = t, Margin = new Thickness(0, 0, 8, 0), IsDefault = def, IsCancel = cancel };
+            var b = new Button { Content = L(t), Margin = new Thickness(0, 0, 8, 0), IsDefault = def, IsCancel = cancel };
             b.Click += (_, _) => a();
             p.Children.Add(b);
             return b;
@@ -46,14 +46,14 @@ public sealed class OptionsWindow : Window
             var keep = _s; _s = new AppSettings { RecentFiles = keep.RecentFiles, SignTools = keep.SignTools, CompilerDirectory = keep.CompilerDirectory };
             ShowPage(CurrentPage);
         });
-        B(left, "Importieren …", () =>
+        B(left, "Import …", () =>
         {
-            var p = Ui.PickFile("Einstellungen (*.json)|*.json"); if (p == null) return;
+            var p = Ui.PickFile("Settings (*.json)|*.json"); if (p == null) return;
             try { _s = AppSettings.Import(File.ReadAllText(p)); ShowPage(CurrentPage); } catch (Exception ex) { Ui.Error(L("Import failed: ") + ex.Message); }
         });
-        B(left, "Exportieren …", () =>
+        B(left, "Export …", () =>
         {
-            var p = Ui.PickSaveFile("Einstellungen (*.json)|*.json", "ScriptWorkbench-Einstellungen.json", null, ".json"); if (p == null) return;
+            var p = Ui.PickSaveFile("Settings (*.json)|*.json", "ScriptWorkbench-Settings.json", null, ".json"); if (p == null) return;
             File.WriteAllText(p, _s.Export());
         });
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -146,7 +146,7 @@ public sealed class OptionsWindow : Window
             }
             _grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             int r = _grid.RowDefinitions.Count - 1;
-            var l = new Label { Content = label, Target = c, Padding = new Thickness(0, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
+            var l = new Label { Content = L(label), Target = c, Padding = new Thickness(0, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
             Grid.SetRow(l, r);
             c.Margin = new Thickness(0, 3, 0, 3);
             Grid.SetRow(c, r); Grid.SetColumn(c, 1);
@@ -250,13 +250,13 @@ public sealed class OptionsWindow : Window
         var fc = new ComboBox { ItemsSource = fonts, Text = _s.FontFamily, IsEditable = true };
         fc.LostFocus += (_, _) => _s.FontFamily = fc.Text;
         fc.SelectionChanged += (_, _) => { if (fc.SelectedItem is string s) { _s.FontFamily = s; } };
-        p.Field("Schrift", fc);
+        p.Field("Font", fc);
         p.Int(L("Size"), (int)_s.FontSize, v => _s.FontSize = v, 6, 40);
         p.Group(L("Colors (as #RRGGBB)"));
-        ColorField(p, "Hintergrund", _s.EditorBackground, v => _s.EditorBackground = v);
-        ColorField(p, "Text", _s.EditorForeground, v => _s.EditorForeground = v);
+        ColorField(p, "Background", _s.EditorBackground, v => _s.EditorBackground = v);
+        ColorField(p, L("Text"), _s.EditorForeground, v => _s.EditorForeground = v);
         ColorField(p, L("Current Line"), _s.CurrentLineColor, v => _s.CurrentLineColor = v);
-        ColorField(p, "Cursor", _s.CaretColor, v => _s.CaretColor = v);
+        ColorField(p, L("Cursor"), _s.CaretColor, v => _s.CaretColor = v);
         return p.Root;
     }
 
@@ -291,8 +291,8 @@ public sealed class OptionsWindow : Window
         p.Add(row);
         var sample = new ScriptEditor { Height = 150, Margin = new Thickness(0, 14, 0, 0), IsReadOnly = true, BorderBrush = (Brush)FindResource("LineBrush"), BorderThickness = new Thickness(1) };
         sample.Text = inno
-            ? "[Setup]\r\n; Kommentar\r\nAppName=Beispiel\r\n#define Version \"1.0\"\r\n\r\n[Files]\r\nSource: \"app.exe\"; DestDir: \"{app}\"; Flags: ignoreversion\r\n"
-            : "[Code]\r\n// Kommentar\r\nfunction InitializeSetup: Boolean;\r\nbegin\r\n  Result := MsgBox('Weiter?', mbConfirmation, MB_YESNO) = IDYES;\r\n  { Ende }\r\nend;\r\n";
+            ? "[Setup]\r\n; Comment\r\nAppName=Example\r\n#define Version \"1.0\"\r\n\r\n[Files]\r\nSource: \"app.exe\"; DestDir: \"{app}\"; Flags: ignoreversion\r\n"
+            : "[Code]\r\n// Comment\r\nfunction InitializeSetup: Boolean;\r\nbegin\r\n  Result := MsgBox('Continue?', mbConfirmation, MB_YESNO) = IDYES;\r\n  { End }\r\nend;\r\n";
         void Preview() => sample.ApplySettings(_s);
         Preview();
         p.Add(sample);
@@ -308,7 +308,7 @@ public sealed class OptionsWindow : Window
             editPanel.Children.Add(new TextBlock { Text = L("Foreground (#RRGGBB)") }); editPanel.Children.Add(fg);
             editPanel.Children.Add(new TextBlock { Text = L("Background (empty = none)"), Margin = new Thickness(0, 8, 0, 0) }); editPanel.Children.Add(bg);
             foreach (var (t, get, set) in new (string, Func<bool>, Action<bool>)[]
-                     { ("Fett", () => st.Bold, v => st.Bold = v), ("Kursiv", () => st.Italic, v => st.Italic = v), ("Unterstrichen", () => st.Underline, v => st.Underline = v) })
+                     { (L("Bold"), () => st.Bold, v => st.Bold = v), (L("Italic"), () => st.Italic, v => st.Italic = v), (L("Underline"), () => st.Underline, v => st.Underline = v) })
             {
                 var c = new CheckBox { Content = t, IsChecked = get() };
                 c.Click += (_, _) => { set(c.IsChecked == true); TryPreview(); };
@@ -382,7 +382,7 @@ public sealed class OptionsWindow : Window
         var dp = new DockPanel();
         DockPanel.SetDock(btn, Dock.Right);
         dp.Children.Add(btn); dp.Children.Add(tb);
-        p.Field("Inno-Setup-Verzeichnis", dp);
+        p.Field("Inno Setup directory", dp);
         p.Add(info);
         var found = InnoSetupInstallation.FindAll();
         if (found.Count > 0)

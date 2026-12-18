@@ -14,7 +14,7 @@ public static class WindowsVersions
         ("6.1sp1", "Windows 7 SP1 / Server 2008 R2 SP1"),
         ("6.2", "Windows 8 / Server 2012"),
         ("6.3", "Windows 8.1 / Server 2012 R2"),
-        ("10.0", "Windows 10 / 11 (alle)"),
+        ("10.0", "Windows 10 / 11 (all)"),
         ("10.0.10240", "Windows 10 Version 1507"),
         ("10.0.14393", "Windows 10 Version 1607 / Server 2016"),
         ("10.0.17763", "Windows 10 Version 1809 / Server 2019"),
@@ -26,7 +26,7 @@ public static class WindowsVersions
         ("10.0.22631", "Windows 11 Version 23H2"),
         ("10.0.26100", "Windows 11 Version 24H2 / Server 2025"),
         ("10.0.26200", "Windows 11 Version 25H2"),
-        ("10.0.26300", "Windows 11 Version 26H2 (auch 26H1)"),
+        ("10.0.26300", "Windows 11 Version 26H2 (also 26H1)"),
     ];
 
     private static string Display((string Version, string Name) k) => $"{k.Version}   –   {k.Name}";

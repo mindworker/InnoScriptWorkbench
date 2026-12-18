@@ -70,7 +70,7 @@ public partial class MainWindow
         _compilerOut.Clear();
         ShowPane(PaneCompilerOut);
         d.Editor.SetErrorLine(-1);
-        var start = $"Kompilierung gestartet [{d.DisplayName} um {DateTime.Now:HH:mm:ss}]";
+        var start = LF("Compilation started [{0} at {1:HH:mm:ss}]", d.DisplayName, DateTime.Now);
         Log(_compilerOut, MessageLevel.Info, start);
         SetInfo(start);
         StProgress.Visibility = Visibility.Visible;
@@ -105,7 +105,7 @@ public partial class MainWindow
             _iscc.Message += LogC;
             var r = await _iscc.CompileAsync(new CompileOptions { ScriptPath = d.FilePath!, SignTools = S.SignTools, LowPriority = S.LowPriorityCompile }, _compileCts.Token);
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background); // Ausgabe abarbeiten
-            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, "Compilation canceled."); SetInfo(L("Compilation canceled.")); return false; }
+            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, L("Compilation canceled.")); SetInfo(L("Compilation canceled.")); return false; }
             if (!r.Success)
             {
                 ReportCompileError(d, r);
@@ -113,20 +113,20 @@ public partial class MainWindow
             }
             if (!await PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PostCompile"), dir, "[PostCompile]", LogC, _compileCts.Token))
                 Log(_compilerOut, MessageLevel.Error, L("A step in [PostCompile] failed."));
-            var done = $"Kompilierung abgeschlossen [{d.DisplayName} um {DateTime.Now:HH:mm:ss}, {r.Elapsed.TotalSeconds:0.0} s]";
+            var done = LF("Compilation finished [{0} at {1:HH:mm:ss}, {2:0.0} s]", d.DisplayName, DateTime.Now, r.Elapsed.TotalSeconds);
             Log(_compilerOut, MessageLevel.Success, done + (r.OutputExe != null ? " – " + r.OutputExe : ""));
             SetInfo(done);
             return true;
         }
-        catch (OperationCanceledException) { Log(_compilerOut, MessageLevel.Warning, "Compilation canceled."); return false; }
-        catch (Exception ex) { Log(_compilerOut, MessageLevel.Error, "Kompilieren fehlgeschlagen: " + ex.Message); return false; }
+        catch (OperationCanceledException) { Log(_compilerOut, MessageLevel.Warning, L("Compilation canceled.")); return false; }
+        catch (Exception ex) { Log(_compilerOut, MessageLevel.Error, L("Compilation failed: ") + ex.Message); return false; }
         finally { _iscc = null; EndCompileUi(); }
     }
 
     private void ReportCompileError(ScriptDocument d, CompileResult r)
     {
         SetInfo(L("Compiler error!"));
-        Log(_compilerOut, MessageLevel.Error, L("Compiler error!") + (r.ErrorLine > 0 ? $" Zeile {r.ErrorLine}" : "") + (r.ErrorMessage != null ? ": " + r.ErrorMessage : ""), r.ErrorFile, r.ErrorLine);
+        Log(_compilerOut, MessageLevel.Error, L("Compiler error!") + (r.ErrorLine > 0 ? " " + LF("Line {0}", r.ErrorLine) : "") + (r.ErrorMessage != null ? ": " + r.ErrorMessage : ""), r.ErrorFile, r.ErrorLine);
         if (r.ErrorLine <= 0) return;
         ScriptDocument? target = d;
         if (r.ErrorFile != null && !r.ErrorFile.Equals(d.FilePath, StringComparison.OrdinalIgnoreCase) && File.Exists(r.ErrorFile))
@@ -256,7 +256,7 @@ public partial class MainWindow
             try { r = await Task.Run(() => dll.Compile(opts)); }
             finally { dll.Message -= OnMsg; dll.Progress -= OnProgress; }
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
-            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, "Compilation canceled."); return false; }
+            if (r.Aborted) { Log(_compilerOut, MessageLevel.Warning, L("Compilation canceled.")); return false; }
             if (!r.Success) { ReportCompileError(d, r); return false; }
             if (r.DebugInfo == null) { Log(_compilerOut, MessageLevel.Error, L("The compiler did not provide any debug information.")); return false; }
             _debugInfo = DebugInfo.Parse(r.DebugInfo);
@@ -266,7 +266,7 @@ public partial class MainWindow
             _debugIncludes = r.IncludedFiles.ToList();
             _debugBinVersion = r.CompilerBinVersion;
             await PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PostCompile"), dir, "[PostCompile]", LogC, _compileCts.Token);
-            var done = $"Kompilierung abgeschlossen [{d.DisplayName} um {DateTime.Now:HH:mm:ss}, {r.Elapsed.TotalSeconds:0.0} s]";
+            var done = LF("Compilation finished [{0} at {1:HH:mm:ss}, {2:0.0} s]", d.DisplayName, DateTime.Now, r.Elapsed.TotalSeconds);
             Log(_compilerOut, MessageLevel.Success, done);
             SetInfo(done);
             d.Editor.HasCodeAt = line => _debugInfo?.HasCode(-1, line) == true;
@@ -339,7 +339,7 @@ public partial class MainWindow
         {
             ClearPausedMarks();
             if (!string.IsNullOrEmpty(text)) Log(_debugOut, MessageLevel.Info, "*** " + text);
-            Log(_debugOut, MessageLevel.Info, "*** Debug-Lauf beendet");
+            Log(_debugOut, MessageLevel.Info, "*** " + L("Debug run finished"));
             SetInfo(L("Debug run finished"));
             _debugTimer.Stop();
             CommandManager.InvalidateRequerySuggested();
@@ -351,7 +351,7 @@ public partial class MainWindow
         try { _debug.Start(exe, S.DebugParameters, mode, S.RunAsAdminWhenDebugging); }
         catch (Exception ex)
         {
-            Log(_debugOut, MessageLevel.Error, "Start fehlgeschlagen: " + ex.Message);
+            Log(_debugOut, MessageLevel.Error, L("Start failed: ") + ex.Message);
             Ui.Error(L("Setup could not be started:\n") + ex.Message);
             return;
         }
@@ -403,7 +403,7 @@ public partial class MainWindow
         if (_debug is not { IsConnected: true }) return;
         var f = new FormDialog(L("Evaluate Constant"), L("Constant with curly braces, e.g. {app} or {reg:HKLM\\Software\\Company,Value|Default}. Setup must be paused."));
         var c = f.AddText(L("Constant"), "{app}", required: true);
-        var result = f.AddReadOnly("Ergebnis", "", multiline: true);
+        var result = f.AddReadOnly(L("Result"), "", multiline: true);
         f.Validate = () =>
         {
             var (ok, text) = _debug.EvaluateConstant(c.Value);

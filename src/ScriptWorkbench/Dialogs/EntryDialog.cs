@@ -217,8 +217,8 @@ public sealed class EntryDialog : Window
             }
             var label = p.Name switch
             {
-                "MinVersion" => "Mindest-Windows-Version", "OnlyBelowVersion" => "Nur unter Windows-Version", "Permissions" => "Permissions",
-                "Attribs" => "Attributes", _ => p.Name,
+                "MinVersion" => L("Minimum Windows Version"), "OnlyBelowVersion" => L("Only Below Windows Version"), "Permissions" => L("Permissions"),
+                "Attribs" => L("Attributes"), _ => p.Name,
             };
             AddRow(g, label, f, p.Required);
         }
@@ -256,8 +256,8 @@ public static class MessageDialog
         bool custom = section.Equals("CustomMessages", StringComparison.OrdinalIgnoreCase);
         DirectiveLine.TryParse(line ?? "", out var d);
         var (lang, id) = line != null ? d.SplitKey() : (null, "");
-        var f = new FormDialog(custom ? "Eigene Meldung" : "Message",
-            custom ? L("Custom message, usable in the script via {cm:ID}.") : "Ersetzt einen Standardtext von Inno Setup.", 600);
+        var f = new FormDialog(custom ? L("Custom Message") : L("Message"),
+            custom ? L("Custom message, usable in the script via {cm:ID}.") : L("Replaces a default text of Inno Setup."), 600);
         var ids = custom
             ? doc.Model.LinesOfSection("CustomMessages").Select(l => DirectiveLine.TryParse(l.Text, out var x) ? x.SplitKey().Name : null).OfType<string>().Distinct().ToList()
             : schema.Messages.Select(m => m.Id).ToList();

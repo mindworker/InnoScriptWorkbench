@@ -79,7 +79,7 @@ public sealed partial class ScriptFoldingStrategy
 /// <summary>Eintrag in der Vervollständigungsliste.</summary>
 public sealed class CompletionItem : ICompletionData
 {
-    public CompletionItem(string text, string kind, string? insert = null) { Text = text; Description = kind; _insert = insert ?? text; }
+    public CompletionItem(string text, string kind, string? insert = null) { Text = text; Description = L(kind); _insert = insert ?? text; }
     private readonly string _insert;
     public System.Windows.Media.ImageSource? Image => null;
     public string Text { get; }
@@ -126,7 +126,7 @@ public static class CompletionProvider
         }
         if (sec.Equals("LangOptions", StringComparison.OrdinalIgnoreCase))
         {
-            if (!before.Contains('=')) items.AddRange(schema.LangOptions.Select(n => new CompletionItem(n, "Sprachoption", n + "=")));
+            if (!before.Contains('=')) items.AddRange(schema.LangOptions.Select(n => new CompletionItem(n, "Language option", n + "=")));
             return (items, ws);
         }
         if (sec.Equals("Messages", StringComparison.OrdinalIgnoreCase))
@@ -141,7 +141,7 @@ public static class CompletionProvider
             var seg = before[(lastSemi + 1)..];
             int colon = seg.IndexOf(':');
             if (colon < 0)
-                items.AddRange(si.Params.Select(p => new CompletionItem(p.Name, p.Required ? "Parameter (Pflicht)" : "Parameters", p.Name + ": ")));
+                items.AddRange(si.Params.Select(p => new CompletionItem(p.Name, p.Required ? "Parameter (required)" : "Parameters", p.Name + ": ")));
             else
             {
                 var pname = seg[..colon].Trim();

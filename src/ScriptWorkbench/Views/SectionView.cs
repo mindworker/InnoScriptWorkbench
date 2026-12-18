@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -264,29 +264,29 @@ public sealed class SectionView : DockPanel, IScriptView
         var cm = new ContextMenu();
         MenuItem Mi(string header, string? gesture, Action a, string? glyph = null)
         {
-            var mi = new MenuItem { Header = L(header), InputGestureText = gesture is "Del" ? AppCommand.DisplayGesture("Delete") : gesture is "Strg+V" ? AppCommand.DisplayGesture("Ctrl+V") : gesture is "Strg+C" ? AppCommand.DisplayGesture("Ctrl+C") : gesture is "Strg+X" ? AppCommand.DisplayGesture("Ctrl+X") : gesture is "Ins" ? AppCommand.DisplayGesture("Insert") : gesture ?? "" };
+            var mi = new MenuItem { Header = L(header), InputGestureText = AppCommand.DisplayGesture(gesture) };
             if (glyph != null) mi.Icon = Glyphs.Icon(glyph, 14);
             mi.Click += (_, _) => a();
             cm.Items.Add(mi);
             return mi;
         }
-        Mi("_New Item", "Ins", NewItem, Glyphs.Add);
-        Mi("_Properties", "Input", EditSelected, Glyphs.Properties);
-        Mi("_Delete Item", "Del", DeleteSelected, Glyphs.Delete);
+        Mi("_New Item", "Insert", NewItem, Glyphs.Add);
+        Mi("_Properties", "Return", EditSelected, Glyphs.Properties);
+        Mi("_Delete Item", "Delete", DeleteSelected, Glyphs.Delete);
         Mi(L("Delete All"), null, DeleteAll);
         cm.Items.Add(new Separator());
-        Mi("Cut", "Strg+X", Cut, Glyphs.Cut);
-        Mi("Copy", "Strg+C", Copy, Glyphs.Copy);
-        Mi("Insert", "Strg+V", Paste, Glyphs.Paste);
-        Mi("Duplicate", "Strg+D", Duplicate);
+        Mi("Cut", "Ctrl+X", Cut, Glyphs.Cut);
+        Mi("Copy", "Ctrl+C", Copy, Glyphs.Copy);
+        Mi("Insert", "Ctrl+V", Paste, Glyphs.Paste);
+        Mi("Duplicate", "Ctrl+D", Duplicate);
         cm.Items.Add(new Separator());
-        Mi("Move Up", "Strg+↑", () => Move(-1), Glyphs.Up);
-        Mi("Move Down", "Strg+↓", () => Move(1), Glyphs.Down);
-        Mi("Move to Top", "Strg+Pos1", () => Move(int.MinValue), Glyphs.Top);
-        Mi("Move to Bottom", "Strg+Ende", () => Move(int.MaxValue), Glyphs.Bottom);
+        Mi("Move Up", "Ctrl+↑", () => Move(-1), Glyphs.Up);
+        Mi("Move Down", "Ctrl+↓", () => Move(1), Glyphs.Down);
+        Mi("Move to Top", "Ctrl+Home", () => Move(int.MinValue), Glyphs.Top);
+        Mi("Move to Bottom", "Ctrl+End", () => Move(int.MaxValue), Glyphs.Bottom);
         cm.Items.Add(new Separator());
         var special = new MenuItem { Header = L("Special Items") };
-        foreach (var (h, kind) in new[] { ("Kommentarzeile …", 0), ("Leerzeile", 1), (L("ISPP Line …"), 2) })
+        foreach (var (h, kind) in new[] { (L("Comment Line …"), 0), (L("Blank Line"), 1), (L("ISPP Line …"), 2) })
         {
             var mi = new MenuItem { Header = h };
             mi.Click += (_, _) => InsertSpecial(kind);
@@ -308,7 +308,7 @@ public sealed class SectionView : DockPanel, IScriptView
         }
         cm.Items.Add(new Separator());
         Mi("Show in Script", null, ShowInScript, Glyphs.Script);
-        Mi("Select All", "Strg+A", () => _grid.SelectAll(), Glyphs.SelectAll);
+        Mi("Select All", "Ctrl+A", () => _grid.SelectAll(), Glyphs.SelectAll);
         Mi("Customize View …", null, CustomizeColumns, Glyphs.Columns);
         return cm;
     }
@@ -476,9 +476,9 @@ public sealed class SectionView : DockPanel, IScriptView
         if (kind == 1) line = "";
         else
         {
-            var f = new FormDialog(kind == 0 ? "Kommentarzeile" : L("ISPP Line"),
-                kind == 0 ? "Text des Kommentars (ohne Semikolon)." : L("Preprocessor statement, e.g. #define Name \"Value\"."));
-            var t = f.AddText(kind == 0 ? "Comment" : "Anweisung", kind == 0 ? "" : "#", required: true);
+            var f = new FormDialog(kind == 0 ? L("Comment Line") : L("ISPP Line"),
+                kind == 0 ? L("Comment text (without semicolon).") : L("Preprocessor statement, e.g. #define Name \"Value\"."));
+            var t = f.AddText(kind == 0 ? L("Comment") : L("Statement"), kind == 0 ? "" : "#", required: true);
             if (!f.ShowDialog()) return;
             line = kind == 0 ? "; " + t.Value : t.Value.StartsWith('#') ? t.Value : "#" + t.Value;
         }
@@ -634,7 +634,7 @@ public sealed class SectionView : DockPanel, IScriptView
     // --- Importe
     public void ImportReg(string? path)
     {
-        path ??= Ui.PickFile("Registry-Dateien (*.reg)|*.reg");
+        path ??= Ui.PickFile("Registry files (*.reg)|*.reg");
         if (path == null) return;
         try
         {
@@ -647,7 +647,7 @@ public sealed class SectionView : DockPanel, IScriptView
 
     public void ImportIni()
     {
-        var path = Ui.PickFile("INI-Dateien (*.ini)|*.ini|Alle Dateien (*.*)|*.*");
+        var path = Ui.PickFile("INI files (*.ini)|*.ini|All files (*.*)|*.*");
         if (path == null) return;
         var f = new FormDialog(L("Import INI File"), L("Target file to which Setup writes the values."));
         var target = f.AddText(L("Target File"), "{app}\\" + Path.GetFileName(path), required: true);
@@ -659,7 +659,7 @@ public sealed class SectionView : DockPanel, IScriptView
 
     public void ImportMessages()
     {
-        var path = Ui.PickFile("Meldungsdateien (*.isl)|*.isl|Alle Dateien (*.*)|*.*", AppState.Installation?.LanguagesDirectory);
+        var path = Ui.PickFile("Message files (*.isl)|*.isl|All files (*.*)|*.*", AppState.Installation?.LanguagesDirectory);
         if (path == null) return;
         var langs = _doc.Model.EntryNames("Languages").ToList();
         var f = new FormDialog(L("Import Messages File"), L("Optionally assign to a language from [Languages]."));
@@ -675,7 +675,7 @@ public sealed class SectionView : DockPanel, IScriptView
         if (inst == null) { Ui.Warn(L("Inno Setup was not found.")); return; }
         var existing = _doc.Model.Entries("Languages").Select(e => e.Entry.Get("MessagesFile") ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
         var items = LanguageFiles.All(inst).Select(l => new CheckItem(l.Name, existing.Contains(l.MessagesFile), l.MessagesFile, l)).ToList();
-        var dlg = new ChecklistDialog(L("Add Default Languages"), "Sprachdateien aus dem Inno-Setup-Verzeichnis.", items);
+        var dlg = new ChecklistDialog(L("Add Default Languages"), L("Language files from the Inno Setup directory."), items);
         if (!dlg.ShowDialog()) return;
         var lines = dlg.CheckedItems.Select(i => (WizardLanguage)i.Tag!).Where(l => !existing.Contains(l.MessagesFile))
             .Select(l => $"Name: \"{l.Name}\"; MessagesFile: \"{l.MessagesFile}\"").ToList();

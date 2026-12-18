@@ -52,18 +52,30 @@ public static class Ui
     public static MessageBoxResult AskCancel(string text, string title = "Script Workbench") =>
         MessageBox.Show(Owner!, text, title, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
 
-    public const string ScriptFilter = "Inno-Setup-Skripte (*.iss)|*.iss|ISPP-Include-Dateien (*.isi;*.ish)|*.isi;*.ish|Alle Dateien (*.*)|*.*";
+    public const string ScriptFilter = "Inno Setup scripts (*.iss)|*.iss|ISPP include files (*.isi;*.ish)|*.isi;*.ish|All files (*.*)|*.*";
 
-    public static string? PickFile(string filter = "Alle Dateien (*.*)|*.*", string? initialDir = null, string? title = null)
+    /// <summary>Übersetzt die Beschreibungen eines Dateidialog-Filters („Beschreibung (*.x)|*.x|…“); der Teil in Klammern bleibt unverändert.</summary>
+    public static string LocFilter(string filter)
     {
-        var d = new OpenFileDialog { Filter = filter, Title = L(title ?? "Select File") };
+        var parts = filter.Split('|');
+        for (int i = 0; i < parts.Length; i += 2)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(parts[i], @"^(.*?)(\s*\(.*\))$");
+            parts[i] = m.Success ? L(m.Groups[1].Value) + m.Groups[2].Value : L(parts[i]);
+        }
+        return string.Join("|", parts);
+    }
+
+    public static string? PickFile(string filter = "All files (*.*)|*.*", string? initialDir = null, string? title = null)
+    {
+        var d = new OpenFileDialog { Filter = LocFilter(filter), Title = L(title ?? "Select File") };
         if (initialDir != null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
         return d.ShowDialog(Owner) == true ? d.FileName : null;
     }
 
-    public static string[] PickFiles(string filter = "Alle Dateien (*.*)|*.*", string? initialDir = null)
+    public static string[] PickFiles(string filter = "All files (*.*)|*.*", string? initialDir = null)
     {
-        var d = new OpenFileDialog { Filter = filter, Multiselect = true, Title = L("Select Files") };
+        var d = new OpenFileDialog { Filter = LocFilter(filter), Multiselect = true, Title = L("Select Files") };
         if (initialDir != null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
         return d.ShowDialog(Owner) == true ? d.FileNames : [];
     }
@@ -77,7 +89,7 @@ public static class Ui
 
     public static string? PickSaveFile(string filter, string? fileName = null, string? initialDir = null, string ext = ".iss")
     {
-        var d = new SaveFileDialog { Filter = filter, FileName = fileName ?? "", DefaultExt = ext, AddExtension = true, Title = L("Save As") };
+        var d = new SaveFileDialog { Filter = LocFilter(filter), FileName = fileName ?? "", DefaultExt = ext, AddExtension = true, Title = L("Save As") };
         if (initialDir != null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
         return d.ShowDialog(Owner) == true ? d.FileName : null;
     }

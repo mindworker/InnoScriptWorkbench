@@ -124,7 +124,7 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
         {
             Text = d.Name + (d.Required ? " *" : ""), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 12, 4),
             Foreground = d.Obsolete ? (Brush)Application.Current.FindResource("MutedTextBrush") : (Brush)Application.Current.FindResource("InkBrush"),
-            ToolTip = d.Default.Length > 0 ? $"Standard: {d.Default}" : null,
+            ToolTip = d.Default.Length > 0 ? LF("Default: {0}", d.Default) : null,
         };
         Grid.SetRow(label, r);
         g.Children.Add(label);
@@ -153,7 +153,7 @@ public sealed class SetupOptionsView : DockPanel, IScriptView
             var defText = d.Default.Trim('(', ')') is "blank" or "" ? "" : d.Default;
             var std = "(" + L("Default") + (defText.Length > 0 ? ": " + defText : "") + ")";
             cb.Items.Add(std);
-            foreach (var v in isBool ? ["ja", "nein"] : d.Values) cb.Items.Add(v);
+            foreach (var v in isBool ? [L("yes"), L("no")] : d.Values) cb.Items.Add(v);
             set = v =>
             {
                 if (isBool) cb.SelectedIndex = v.Length == 0 ? 0 : Core.Validation.ScriptValidator.IsBool(v) && v.ToLowerInvariant() is "yes" or "true" or "1" ? 1 : 2;

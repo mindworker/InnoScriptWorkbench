@@ -73,7 +73,7 @@ public sealed class InnoSchema
     private static InnoSchema Load()
     {
         using var s = typeof(InnoSchema).Assembly.GetManifestResourceStream("innosetup7.json")
-                      ?? throw new InvalidOperationException("Schema-Ressource fehlt");
+                      ?? throw new InvalidOperationException("Schema resource missing");
         var schema = JsonSerializer.Deserialize<InnoSchema>(s) ?? new InnoSchema();
         schema.Directives = new Dictionary<string, DirectiveInfo>(schema.Directives, StringComparer.OrdinalIgnoreCase);
         schema.Sections = new Dictionary<string, SectionInfo>(schema.Sections, StringComparer.OrdinalIgnoreCase);

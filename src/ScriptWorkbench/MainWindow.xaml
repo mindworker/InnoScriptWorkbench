@@ -19,7 +19,7 @@
                     <DockPanel LastChildFill="True"/>
                 </ItemsPanelTemplate>
             </StatusBar.ItemsPanel>
-            <StatusBarItem DockPanel.Dock="Left" MinWidth="130"><TextBlock x:Name="StPos" Text="Z 1, Sp 1"/></StatusBarItem>
+            <StatusBarItem DockPanel.Dock="Left" MinWidth="130"><TextBlock x:Name="StPos" Text="Ln 1, Col 1"/></StatusBarItem>
             <Separator DockPanel.Dock="Left" Background="#3C5468"/>
             <StatusBarItem DockPanel.Dock="Left" MinWidth="70"><TextBlock x:Name="StReadOnly"/></StatusBarItem>
             <Separator DockPanel.Dock="Left" Background="#3C5468"/>
@@ -52,12 +52,12 @@
                 <ad:LayoutPanel Orientation="Horizontal">
                     <ad:LayoutAnchorablePaneGroup Orientation="Vertical" DockWidth="230">
                         <ad:LayoutAnchorablePane>
-                            <ad:LayoutAnchorable x:Name="PaneSections" Title="Sektionen" ContentId="sections" CanClose="False" CanHide="True">
+                            <ad:LayoutAnchorable x:Name="PaneSections" Title="Sections" ContentId="sections" CanClose="False" CanHide="True">
                                 <TreeView x:Name="SectionsTree" BorderThickness="0" Padding="0,4"/>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane>
-                            <ad:LayoutAnchorable x:Name="PaneStructure" Title="Struktur" ContentId="structure" CanClose="False" CanHide="True">
+                            <ad:LayoutAnchorable x:Name="PaneStructure" Title="Outline" ContentId="structure" CanClose="False" CanHide="True">
                                 <TreeView x:Name="StructureTree" BorderThickness="0" Padding="0,4"/>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
@@ -65,16 +65,16 @@
                     <ad:LayoutPanel Orientation="Vertical">
                         <ad:LayoutDocumentPane x:Name="DocPane"/>
                         <ad:LayoutAnchorablePane DockHeight="200">
-                            <ad:LayoutAnchorable x:Name="PaneCompilerOut" Title="Compiler-Ausgabe" ContentId="compilerout" CanClose="False" CanHide="True">
+                            <ad:LayoutAnchorable x:Name="PaneCompilerOut" Title="Compiler Output" ContentId="compilerout" CanClose="False" CanHide="True">
                                 <ListView x:Name="CompilerOut" BorderThickness="0" FontSize="12"/>
                             </ad:LayoutAnchorable>
-                            <ad:LayoutAnchorable x:Name="PaneDebugOut" Title="Debugger-Ausgabe" ContentId="debugout" CanClose="False" CanHide="True">
+                            <ad:LayoutAnchorable x:Name="PaneDebugOut" Title="Debugger Output" ContentId="debugout" CanClose="False" CanHide="True">
                                 <ListView x:Name="DebugOut" BorderThickness="0" FontSize="12"/>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutPanel>
                     <ad:LayoutAnchorablePane DockWidth="220">
-                        <ad:LayoutAnchorable x:Name="PaneProject" Title="Projekt-Manager" ContentId="project" CanClose="False" CanHide="True">
+                        <ad:LayoutAnchorable x:Name="PaneProject" Title="Project Manager" ContentId="project" CanClose="False" CanHide="True">
                             <TreeView x:Name="ProjectTree" BorderThickness="0" Padding="0,4"/>
                         </ad:LayoutAnchorable>
                     </ad:LayoutAnchorablePane>
