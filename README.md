@@ -3,6 +3,8 @@
 A graphical IDE for [Inno Setup](https://jrsoftware.org/isinfo.php) scripts (`*.iss`), written in C# and WPF.
 It offers an editor, form views for every section, compiler integration and a debugger for Inno Setup 7 (64-bit).
 
+![Script Workbench editing an installer script: section list, outline and the [Code] section with Pascal Script highlighting](assets/screenshots/editor.png)
+
 ## Download
 
 Get the latest installer from [Releases](https://github.com/mindworker/InnoScriptWorkbench/releases): download `ScriptWorkbench-<version>-Setup.exe` and run it.
@@ -58,6 +60,30 @@ This project is not affiliated with Kymoto Solutions or the Inno Setup developer
 - **Languages:** English and German, switchable at runtime. More languages are plain JSON files (see below).
 - **Command line:** `ScriptWorkbench.exe -compile "file.iss"`, `-wizard`, `-help`.
 
+## Screenshots
+
+The screenshots show `samples/HarborNotes/HarborNotes.iss`, the installer script of a made-up note-taking app.
+
+**Debugger** paused at a breakpoint in `InitializeWizard`, with the setup's log in the debugger output:
+
+![Debugger paused at a breakpoint](assets/screenshots/debugger.png)
+
+**Section grid** for `[Files]`: every entry as a row, with toolbar actions to add files and folders:
+
+![Grid view of the Files section](assets/screenshots/section-files.png)
+
+**Setup options** in categories, with defaults and a help button for each directive:
+
+![Setup options dialog](assets/screenshots/setup-options.png)
+
+**Entry properties** for a single `[Files]` line, with tabs for components, tasks and languages:
+
+![Properties dialog of a Files entry](assets/screenshots/entry-files.png)
+
+**Options**: colours for Inno sections and Pascal Script, with a live preview:
+
+![Options dialog, Inno Styler page](assets/screenshots/options-styler.png)
+
 ## Building from source
 
 Requirements: Windows 10/11 x64, .NET 10 SDK, Inno Setup 7.
@@ -77,6 +103,12 @@ UI self-test. It opens every window and view with the Inno Setup example scripts
 
 ```
 ScriptWorkbench.exe -selftest selftest.txt
+```
+
+Regenerate the README screenshots (renders the windows off-screen, so the desktop stays usable):
+
+```
+powershell -ExecutionPolicy Bypass -File tools\make-screenshots.ps1
 ```
 
 ## Adding a language

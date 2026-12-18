@@ -166,6 +166,7 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        if (ScreenshotMode) return;
         if (_debug != null && _debug.IsRunning)
         {
             if (!Ui.Ask(L("A debug run is active. Exit Setup and close the program?"))) { e.Cancel = true; return; }
@@ -574,7 +575,7 @@ public partial class MainWindow : Window
         var includes = m.Lines.Where(l => l.Kind == LineKind.Preprocessor && Regex.IsMatch(l.Text, @"^\s*#\s*include", RegexOptions.IgnoreCase)).ToList();
         if (includes.Count > 0)
         {
-            var n = Node("Include-Dateien", Glyphs.File, includes[0].Index);
+            var n = Node(L("Include Files"), Glyphs.File, includes[0].Index);
             foreach (var l in includes) n.Items.Add(Node(l.Text.Trim(), Glyphs.File, l.Index));
             StructureTree.Items.Add(n);
         }

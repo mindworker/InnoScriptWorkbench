@@ -44,6 +44,19 @@ public partial class App : Application
                 Shutdown(SelfTest.Run(args.Skip(1).FirstOrDefault()));
                 return;
             }
+            if (a0 == "-screenshots")
+            {
+                if (args.Length != 3 || !File.Exists(args[1])) { Shutdown(Usage(1)); return; }
+                Loc.Set(Loc.BuiltIn, notify: false);
+                Dispatcher.BeginInvoke(async () =>
+                {
+                    int code;
+                    try { code = await ScriptWorkbench.MainWindow.TakeScreenshotsAsync(Path.GetFullPath(args[1]), Path.GetFullPath(args[2])) > 0 ? 0 : 1; }
+                    catch (Exception ex) { Console.Error.WriteLine(ex); code = 1; }
+                    Shutdown(code);
+                });
+                return;
+            }
             if (a0 is "-wizard" or "/wizard")
             {
                 Shutdown(args.Length == 3 ? CommandLineWizard(args[1], args[2]) : Usage(1));
@@ -153,7 +166,7 @@ public partial class App : Application
         var inst = AppState.Installation;
         if (inst == null || !File.Exists(inst.IsccPath))
         {
-            const string msg = "Inno Setup (ISCC.exe) wurde nicht gefunden.";
+            var msg = Loc.L("Inno Setup (ISCC.exe) was not found. Please specify the directory under Tools ▸ Options ▸ Compiler.");
             if (console) Out(msg); else MessageBox.Show(msg, "Script Workbench", MessageBoxButton.OK, MessageBoxImage.Error);
             return 2;
         }
@@ -172,7 +185,7 @@ public partial class App : Application
         })).GetAwaiter().GetResult();
         if (!r.Success)
         {
-            if (!console) MessageBox.Show("Kompilieren fehlgeschlagen.\n\n" + (r.ErrorMessage ?? "") + (r.ErrorLine > 0 ? $"\nZeile {r.ErrorLine}" : ""), "Script Workbench", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (!console) MessageBox.Show(Loc.L("Compilation failed.") + "\n\n" + (r.ErrorMessage ?? "") + (r.ErrorLine > 0 ? "\n" + Loc.LF("Line {0}", r.ErrorLine) : ""), "Script Workbench", MessageBoxButton.OK, MessageBoxImage.Error);
             return 2;
         }
         ok = Task.Run(() => PrePostCompile.RunAsync(PrePostCompile.ReadSteps(model, "PostCompile"), dir, "[PostCompile]", L, CancellationToken.None)).GetAwaiter().GetResult();
@@ -192,7 +205,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Speichern fehlgeschlagen: " + ex.Message, "Script Workbench", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Loc.L("Save failed: ") + ex.Message, "Script Workbench", MessageBoxButton.OK, MessageBoxImage.Error);
             return 2;
         }
     }
