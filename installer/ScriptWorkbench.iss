@@ -3,7 +3,7 @@
 
 #define AppName "Script Workbench"
 #ifndef AppVersion
-  #define AppVersion "0.9.1"
+  #define AppVersion "0.9.2"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\publish"
